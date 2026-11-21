@@ -15,7 +15,9 @@
        operación del comercio están incluidos (~95 % de los pedidos, como orientación), el
        compromiso es de un mes como máximo para un pedido con alcance definido, y los pedidos
        radicalmente grandes se conversan aparte. Sin esa línea la página promete "cualquier
-       desarrollo, gratis", que es lo que ese documento pide no prometer. -->
+       desarrollo, gratis", que es lo que ese documento pide no prometer.
+       20/11/2026 (Lucas): las modificaciones gratis de por vida valen sólo con la implementación
+       asistida paga (USD 400, opcional); la gestión autogestionada no las incluye. -->
   <section ref="seccion" class="demo-medida demo-seccion-flujo">
     <div ref="grupo" class="demo-medida__grupo" :style="estilo_grupo('grupo')">
       <span class="demo-rotulo demo-paso">Desarrollo a medida</span>
@@ -23,8 +25,8 @@
       <p class="demo-bajada-seccion demo-medida__bajada demo-paso">
         Somos la única plataforma de Argentina que te garantiza el desarrollo de las
         funcionalidades que necesites,
-        <strong>de por vida y sin costo</strong>, para que la operatoria de tu negocio sea cada
-        vez más ágil.
+        <strong>de por vida y sin costo</strong> si contratás la implementación asistida
+        (opcional, USD 400 pago único), para que la operatoria de tu negocio sea cada vez más ágil.
       </p>
 
       <ol class="demo-medida__pasos">

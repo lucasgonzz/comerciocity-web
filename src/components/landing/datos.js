@@ -302,7 +302,7 @@ export const INCLUYE = [
     { icono: 'bi-bag-check', texto: 'La tienda online de tu negocio funcionando 24/7.', etiqueta: 'si sumás Tienda' },
   { icono: 'bi-stars', texto: 'El sistema de agentes, con los tokens para usarlo.', etiqueta: 'si sumás Agentes' },
   { icono: 'bi-whatsapp', texto: 'Soporte por WhatsApp de por vida.' },
-  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida.' },
+  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación asistida (opcional, USD 400 pago único).' },
   { icono: 'bi-arrow-repeat', texto: 'Actualizaciones constantes de la plataforma.' },
 ]
 
