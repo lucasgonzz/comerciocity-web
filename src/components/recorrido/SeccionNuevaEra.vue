@@ -13,8 +13,8 @@
     <div ref="grupo_era" class="demo-nueva-era__grupo" :style="estilo_grupo('era')">
       <h2 class="demo-titulo-seccion demo-paso">Bienvenido a la nueva era.</h2>
       <p class="demo-nueva-era__parrafo demo-paso">
-        Nos encargamos de migrar toda la información de tu empresa y te entregamos la
-        plataforma lista para usar:
+        Con la implementación asistida (opcional, USD 400 pago único) migramos toda la
+        información de tu empresa y te entregamos la plataforma lista para usar:
         <strong class="demo-nueva-era__remate-inline">
           con todos tus productos cargados y sus imágenes.
         </strong>

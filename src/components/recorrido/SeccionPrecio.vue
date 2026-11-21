@@ -28,7 +28,7 @@
     <div ref="grupo" class="demo-precio__grupo" :style="estilo_grupo('grupo')">
       <p class="demo-precio__gratis demo-paso">
         <i class="bi bi-gift" aria-hidden="true"></i>
-        <span>El sistema de gestión y la implementación son gratis.</span>
+        <span>El sistema de gestión es gratis; la implementación asistida es opcional (USD 400, pago único).</span>
       </p>
       <h2 class="demo-titulo-seccion demo-paso">Lo que cuesta.</h2>
       <p class="demo-bajada-seccion demo-precio__bajada demo-paso">

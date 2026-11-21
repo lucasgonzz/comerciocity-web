@@ -59,7 +59,7 @@
               <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
               <span>
                 Importás tu Excel cuando quieras. Si no tenés, le mandás el PDF de tu proveedor a
-                Martín por WhatsApp y te lo cargamos nosotros.
+                Martín por WhatsApp y te contamos de la implementación asistida (opcional, USD 400 pago único).
               </span>
             </li>
             <li>
