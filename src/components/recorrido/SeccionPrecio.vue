@@ -60,7 +60,7 @@
             </p>
             <ul class="demo-precio__detalle">
               <li>{{ plan.usuarios }} {{ plan.usuarios === 1 ? 'usuario incluido' : 'usuarios incluidos' }}</li>
-              <li>Operación extra, {{ formatear(plan.excedente) }}</li>
+              <li v-if="plan.excedente">Operación extra, {{ formatear(plan.excedente) }}</li>
             </ul>
             <p class="demo-precio__para">{{ plan.para }}</p>
           </li>

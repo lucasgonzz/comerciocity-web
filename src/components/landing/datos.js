@@ -147,7 +147,7 @@ export const TESTIMONIOS_DESTACADOS = ['ferretotal', 'fenix', 'san-blas']
 /** Cómo arrancás. Fuente: el guion de bienvenida de la prueba (`analitica/prueba.js`) y el posicionamiento. */
 export const PASOS = [
   { titulo: 'Creás tu cuenta', texto: 'Dos minutos, sin tarjeta. Entrás al sistema completo.' },
-  { titulo: 'Martín te escribe por WhatsApp', texto: 'Le mandás tu Excel o el PDF del proveedor y te cargamos los productos.' },
+  { titulo: 'Cargás tus productos', texto: 'Importás tu Excel o el PDF del proveedor. Si preferís que lo hagamos nosotros, está la implementación asistida (opcional).' },
   { titulo: 'Lo usás con tus datos', texto: 'Gestión, tienda y agentes. Antes de que termine, te llamamos.' },
 ]
 
@@ -162,7 +162,7 @@ export const PREGUNTAS = [
   {
     clave: 'cargar',
     pregunta: '¿Tengo que cargar todo yo?',
-    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor, o mandárselo a Martín por WhatsApp y te lo cargamos nosotros, sin costo. Cuando importás tus datos se borran los de ejemplo.',
+    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor y listo: el sistema es gratis y lo ponés en marcha vos. Si preferís que lo hagamos nosotros, está la implementación asistida, opcional y de pago único (USD 400): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Cuando importás tus datos se borran los de ejemplo.',
   },
   {
     clave: 'nunca',
@@ -205,7 +205,9 @@ export const PREGUNTAS = [
 // ---------------------------------------------------------------------------------------
 
 /**
- * Los cuatro planes (3/11/2026). Cómo se armaron:
+ * Las TRES mensualidades (Lucas, 20/11/2026): se quitó Plus y Empresa pasó a operaciones ilimitadas; los importes,
+ * los usuarios y el excedente de Inicial e Intermedio no cambian. Cómo se armaron originalmente (3/11/2026, cuatro
+ * planes; el de Plus y los cortes de Empresa quedan como historia, ya no se publican):
  *
  * - LA REFERENCIA. Contagram (contagram.com, leído el 3/11/2026): es el único competidor que
  *   corta sus planes por OPERACIONES (ventas + compras + gastos) y no por comprobantes de
@@ -251,26 +253,34 @@ export const PLANES = [
     destacado: true,
   },
   {
-    clave: 'plus',
-    nombre: 'Plus',
-    limite: 'De 251 a 500 operaciones por mes',
-    mensual: 199400,
-    promocional: 99700,
-    usuarios: 2,
-    excedente: 190,
-    para: 'Para el que vende mucho: varios vendedores, compras todas las semanas.',
-  },
-  {
     clave: 'empresa',
     nombre: 'Empresa',
-    limite: 'De 501 a 3.000 operaciones por mes',
+    limite: 'Operaciones ilimitadas',
     mensual: 263000,
     promocional: 131500,
     usuarios: 3,
-    excedente: 76,
+    /* Sin excedente: Empresa no tiene tope de operaciones (Lucas, 20/11/2026). */
+    excedente: null,
     para: 'Para distribuidoras, mayoristas y negocios con varias sucursales.',
   },
 ]
+
+/**
+ * La implementación asistida: servicio OPCIONAL, pago único, que NO es parte de las mensualidades ni del sistema
+ * gratis (Lucas, 20/11/2026; reemplaza lo de «implementación gratis» del manual anterior). El monto está en dólares.
+ * 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica acá.
+ */
+export const IMPLEMENTACION = {
+  precio_usd: 400,
+  /** Cómo se dice el pago. */
+  pago: 'Pago único',
+  incluye: [
+    'Migración y limpieza de tu información y tu catálogo, sin límite de productos.',
+    'Carga de las fotos que haya disponibles en internet o en el material que nos pases.',
+    'Aceptamos tus Excel, PDF y las webs de tus proveedores.',
+    'Modificaciones gratis de por vida.',
+  ],
+}
 
 /** Cada usuario adicional, por mes, en cualquier plan (Contagram $32.000 × 0,95 → $30.400). */
 export const USUARIO_EXTRA = 30400
@@ -289,8 +299,7 @@ export function formatear_pesos(monto) {
 /** Lo que incluye la mensualidad, con las palabras de Lucas (26/10/2026 y 3/11/2026). */
 export const INCLUYE = [
   { icono: 'bi-laptop', texto: 'Acceso al sistema desde cualquier dispositivo.' },
-  { icono: 'bi-people', texto: 'Implementación y migración de tus datos, sin costo.' },
-  { icono: 'bi-bag-check', texto: 'La tienda online de tu negocio funcionando 24/7.', etiqueta: 'si sumás Tienda' },
+    { icono: 'bi-bag-check', texto: 'La tienda online de tu negocio funcionando 24/7.', etiqueta: 'si sumás Tienda' },
   { icono: 'bi-stars', texto: 'El sistema de agentes, con los tokens para usarlo.', etiqueta: 'si sumás Agentes' },
   { icono: 'bi-whatsapp', texto: 'Soporte por WhatsApp de por vida.' },
   { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida.' },

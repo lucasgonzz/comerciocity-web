@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import {
-  PLANES, PROMO, PREGUNTAS, NEGOCIOS_QUE_LO_USAN, VIDEO_FUNCIONANDO, PARTES, ANTES_AHORA, USUARIO_EXTRA, formatear_pesos,
+  PLANES, PROMO, PREGUNTAS, NEGOCIOS_QUE_LO_USAN, VIDEO_FUNCIONANDO, PARTES, ANTES_AHORA, USUARIO_EXTRA, IMPLEMENTACION, formatear_pesos,
 } from '../src/components/landing/datos.js'
 import { TEXTO_CTA } from '../src/analitica/atribucion-whatsapp.js'
 
@@ -10,9 +10,14 @@ import { TEXTO_CTA } from '../src/analitica/atribucion-whatsapp.js'
 
 const leer = (ruta) => readFile(new URL('../' + ruta, import.meta.url), 'utf8')
 
-test('los planes son los mismos de la página anterior y la cifra que se ve es la del descuento', () => {
-  assert.deepEqual(PLANES.map((p) => p.promocional), [27950, 42700, 99700, 131500])
-  assert.deepEqual(PLANES.map((p) => p.mensual), [55900, 85400, 199400, 263000])
+test('son tres mensualidades con las cifras de siempre, Empresa sin tope, y la cifra que se ve es la del descuento', () => {
+  assert.deepEqual(PLANES.map((p) => p.nombre), ['Inicial', 'Intermedio', 'Empresa'])
+  assert.deepEqual(PLANES.map((p) => p.promocional), [27950, 42700, 131500])
+  assert.deepEqual(PLANES.map((p) => p.mensual), [55900, 85400, 263000])
+  assert.deepEqual(PLANES.map((p) => p.usuarios), [1, 2, 3])
+  assert.equal(PLANES[2].limite, 'Operaciones ilimitadas')
+  assert.equal(PLANES[2].excedente, null)
+  assert.equal(IMPLEMENTACION.precio_usd, 400)
   PLANES.forEach((p) => assert.equal(p.promocional * 2, p.mensual, p.nombre))
   assert.equal(USUARIO_EXTRA, 30400)
   assert.equal(formatear_pesos(27950), '$27.950')

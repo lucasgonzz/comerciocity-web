@@ -23,11 +23,11 @@
         </div>
         <ul class="lnd-checks">
           <li>Sin tarjeta</li>
-          <li>Te cargamos tus productos</li>
-          <li>Implementación gratis</li>
+          <li>Sistema gratis</li>
+          <li>Implementación asistida opcional</li>
         </ul>
         <p class="lnd-precio-linea">
-          Desde <b>{{ precio_desde }} por mes</b> {{ promo }}
+          Mensualidades desde <b>{{ precio_desde }} por mes</b> {{ promo }}
         </p>
       </div>
 

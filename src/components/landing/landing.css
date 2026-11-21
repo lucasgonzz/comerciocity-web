@@ -1024,6 +1024,63 @@
 	color: var(--lnd-tx);
 }
 
+.lnd-oferta {
+	display: grid;
+	gap: 12px;
+	margin: 16px 0 24px;
+}
+
+.lnd-oferta__item {
+	padding: 20px;
+	border-radius: 20px;
+	background: #fff;
+	border: 1.5px solid var(--lnd-borde);
+}
+
+.lnd-oferta__item h3 {
+	margin: 4px 0 8px;
+	font-size: 19px;
+}
+
+.lnd-oferta__item p {
+	margin: 0;
+	color: var(--lnd-tx2);
+	font-size: 15px;
+}
+
+.lnd-oferta__rotulo {
+	font-size: 12.5px !important;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--lnd-azul) !important;
+}
+
+.lnd-oferta__monto {
+	margin: 0 0 10px !important;
+	font-size: 28px !important;
+	font-weight: 800;
+	color: var(--lnd-tx) !important;
+}
+
+.lnd-oferta__monto span {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--lnd-tx2);
+}
+
+.lnd-oferta__item ul {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 15px;
+	color: var(--lnd-tx2);
+}
+
+.lnd-h3-planes {
+	margin: 8px 0 10px;
+	font-size: 20px;
+}
+
 .lnd-precios__accion {
 	margin-top: 20px;
 	max-width: 420px;
@@ -1331,7 +1388,7 @@
 
 	.lnd-planes {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		margin: 18px 0 0;
 		padding: 4px 0 8px;
 		overflow: visible;
@@ -1340,6 +1397,11 @@
 	.lnd-plan {
 		width: auto;
 		max-width: none;
+	}
+
+	.lnd-oferta {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
 	}
 
 	.lnd-puntos {
@@ -1434,10 +1496,6 @@
 
 	.lnd-testi--abierto {
 		grid-column: span 1;
-	}
-
-	.lnd-planes {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
 	.lnd-h2 {

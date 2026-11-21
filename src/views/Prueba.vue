@@ -53,7 +53,7 @@
           <ul class="prueba__puntos">
             <li>
               <i class="bi bi-gift" aria-hidden="true"></i>
-              <span>El sistema de gestión y la implementación son gratis.</span>
+              <span>El sistema de gestión es gratis.</span>
             </li>
             <li>
               <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
