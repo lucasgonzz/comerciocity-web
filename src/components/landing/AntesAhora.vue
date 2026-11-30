@@ -3,7 +3,7 @@
        de Lucas que muestra el antes y el ahora. La tarjeta muestra el póster con el botón de play (como los testimonios);
        el <video> se monta recién al tocar (preload="none"), así no se baja nada de entrada. Uno solo suena a la vez en toda
        la página (`pausar_otros`). -->
-  <section class="lnd-seccion lnd-seccion--alt" data-seccion="antes_ahora">
+  <section ref="seccion" class="lnd-seccion lnd-seccion--alt" data-seccion="antes_ahora">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Lo que cambia en tu día</p>
       <h2 class="lnd-h2">Antes y ahora</h2>
@@ -103,7 +103,7 @@ export default {
       this.emitir_evento('antes_ahora_video', { caso: clave })
       /* El botón que tenía el foco desaparece: el foco pasa al reproductor nuevo. */
       this.$nextTick(() => {
-        const video = this.$el && this.$el.querySelector('video[autoplay]')
+        const video = this.$refs.seccion && this.$refs.seccion.querySelector('video[autoplay]')
         if (video) video.focus()
       })
     },
@@ -115,10 +115,12 @@ export default {
 
     /** @returns {void} */
     pausar_videos() {
-      if (!this.$el || !this.$el.querySelectorAll) {
+      /* `$refs.seccion` y no `$el`: el template empieza con un comentario, así que `$el` no es la sección (Vue 3 arma un
+         fragmento) y `querySelector` no existía: el foco no pasaba al video ni se pausaba al desmontar. */
+      if (!this.$refs.seccion) {
         return
       }
-      this.$el.querySelectorAll('video').forEach(function (video) {
+      this.$refs.seccion.querySelectorAll('video').forEach(function (video) {
         video.pause()
       })
     },

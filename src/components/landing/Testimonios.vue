@@ -2,7 +2,7 @@
   <!-- Cuatro testimonios a la vista y el resto detrás de «Ver más». Es el destino del link «Casos de éxito». Los videos, las miniaturas y los títulos salen de
        `recorrido/testimonios.js` (la fuente de siempre): el titular de cada tarjeta es el título del clip, que es lo
        que la persona dice en el video. Cada video se baja recién al tocarlo, y uno solo suena a la vez. -->
-  <section id="casos-de-exito" class="lnd-seccion lnd-seccion--alt" data-seccion="testimonios">
+  <section ref="seccion" id="casos-de-exito" class="lnd-seccion lnd-seccion--alt" data-seccion="testimonios">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Lo cuentan ellos</p>
       <h2 class="lnd-h2">Negocios como el tuyo</h2>
@@ -212,7 +212,7 @@ export default {
       this.reproduciendo = id
       /* El botón que tenía el foco desaparece: el foco pasa al reproductor nuevo. */
       this.$nextTick(() => {
-        const video = this.$el && this.$el.querySelector('video[autoplay]')
+        const video = this.$refs.seccion && this.$refs.seccion.querySelector('video[autoplay]')
         if (video) video.focus()
       })
     },
@@ -236,10 +236,12 @@ export default {
 
     /** @returns {void} */
     pausar_videos() {
-      if (!this.$el || !this.$el.querySelectorAll) {
+      /* `$refs.seccion` y no `$el`: el template empieza con un comentario, así que `$el` no es la sección (Vue 3 arma un
+         fragmento) y `querySelector` no existía: el foco no pasaba al video ni se pausaba al desmontar. */
+      if (!this.$refs.seccion) {
         return
       }
-      this.$el.querySelectorAll('video').forEach(function (video) {
+      this.$refs.seccion.querySelectorAll('video').forEach(function (video) {
         video.pause()
       })
     },

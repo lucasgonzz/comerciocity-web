@@ -2213,6 +2213,11 @@
 	margin-bottom: 0.4rem !important;
 }
 
+.lnd-impl__montos .lnd-oferta__monto span {
+	display: block;
+	margin-top: 0.2rem;
+}
+
 .lnd-impl__tres {
 	display: flex;
 	flex-wrap: wrap;
@@ -2773,12 +2778,6 @@
 		display: inline-block;
 	}
 
-	.lnd-robot-grilla {
-		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-		gap: 3rem;
-		align-items: center;
-	}
-
 	.lnd-planes {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2884,6 +2883,13 @@
 
 	.lnd-funcion:nth-child(n + 4) {
 		grid-column: span 3;
+	}
+
+	/* Robotito: el texto a la izquierda y la animación a la derecha. */
+	.lnd-robot-grilla {
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+		gap: 3rem;
+		align-items: center;
 	}
 
 	.lnd-partes {
