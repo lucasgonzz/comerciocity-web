@@ -1,20 +1,16 @@
 <template>
-  <!-- Pantalla 1: qué es, para quién, las tres partes, el botón de WhatsApp, sin tarjeta y cuánto sale. Es lo que la
-       competencia contesta en la primera pantalla del celular y la página anterior no (informe del 13/11/2026, §2.3
-       y §3). Frase aprobada por Lucas: la 1. -->
+  <!-- Pantalla 1 (misión `landing-gestion-ordenada`, 30/11/2026): el SISTEMA DE GESTIÓN. A la izquierda, el problema
+       nombrado con una frase propia («Tu negocio, por fin en orden.»), la bajada, el botón de WhatsApp y el precio; a la
+       derecha, una notebook con la pantalla del sistema (HeroPantalla.vue), como las páginas de Contagram y Contabilium.
+       La tienda online y los agentes aparecen más abajo («Un sistema, tres partes»): el hero es sólo gestión. -->
   <section class="lnd-hero" data-seccion="hero">
     <div class="lnd-hero__grilla">
       <div class="lnd-hero__texto">
         <p class="lnd-eyebrow">Sistema de gestión para ferreterías, corralones y distribuidoras</p>
-        <h1>Tu mostrador, tu tienda online y tu WhatsApp, en un solo sistema.</h1>
-        <ul class="lnd-chips" aria-label="Las tres partes del sistema">
-          <li v-for="parte in partes" :key="parte.clave" class="lnd-chip">
-            <i :class="'lnd-punto--' + parte.color" aria-hidden="true"></i>{{ parte.etiqueta }}
-          </li>
-        </ul>
+        <h1>Tu negocio, <span class="lnd-acento">por fin en orden.</span></h1>
         <p class="lnd-sub">
-          Facturás y controlás el stock. La tienda online se actualiza sola. Y un agente de IA atiende a tus clientes y
-          te carga el trabajo.
+          Facturás con ARCA, controlás el stock de cada sucursal y sabés quién te debe, desde un solo lugar.
+          <b>Simple, rápido y pensado para el mostrador.</b>
         </p>
         <!-- Se observa desde Landing.vue: mientras este botón está a la vista, la barra fija de abajo no se
              muestra (serían los mismos dos botones dos veces en la misma pantalla). -->
@@ -22,36 +18,15 @@
           <boton-whatsapp desde="hero" :cta_url="cta_url" :emitir_evento="emitir_evento" />
         </div>
         <ul class="lnd-checks">
-          <li>Sin tarjeta</li>
-          <li>Sistema gratis</li>
-          <li>Implementación asistida opcional</li>
+          <li>Probalo 7 días gratis · Sin tarjeta</li>
         </ul>
         <p class="lnd-precio-linea">
           Mensualidades desde <b>{{ precio_desde }} por mes</b> {{ promo }}
         </p>
       </div>
 
-      <!-- Lucas en color (el «ahora» de sus reels) y la conversación real en la que el asistente carga la factura
-           de un proveedor. Lazy: en el teléfono queda debajo de la primera pantalla. -->
-      <div class="lnd-hero__foto">
-        <img
-          :src="foto_lucas"
-          alt="Lucas, fundador de ComercioCity"
-          width="720"
-          height="614"
-          loading="lazy"
-          decoding="async"
-        />
-        <div class="lnd-hero__burbuja">
-          <img
-            :src="chat_factura"
-            alt="Chat con el asistente: le pasa la foto de la factura de un proveedor y el asistente crea la compra para revisar."
-            width="480"
-            height="654"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+      <div class="lnd-hero__visual">
+        <hero-pantalla />
       </div>
     </div>
   </section>
@@ -59,14 +34,13 @@
 
 <script>
 import BotonWhatsapp from './BotonWhatsapp.vue'
-import { PARTES, PLANES, PROMO, formatear_pesos } from './datos'
-import foto_lucas from '../../assets/landing/ahora-lucas.webp'
-import chat_factura from '../../assets/landing/chat-factura.webp'
+import HeroPantalla from './HeroPantalla.vue'
+import { PLANES, PROMO, formatear_pesos } from './datos'
 
 export default {
   name: 'LandingHero',
 
-  components: { BotonWhatsapp },
+  components: { BotonWhatsapp, HeroPantalla },
 
   props: {
     cta_url: { type: String, required: true },
@@ -75,9 +49,6 @@ export default {
 
   data() {
     return {
-      partes: PARTES,
-      foto_lucas,
-      chat_factura,
       promo: PROMO.junto_al_precio,
     }
   },

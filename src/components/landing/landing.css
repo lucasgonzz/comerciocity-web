@@ -49,6 +49,9 @@
 	/* "clip" y no "hidden": no crea otro contenedor de scroll adentro del <main> (ver Home.vue). */
 	overflow-x: clip;
 	-webkit-font-smoothing: antialiased;
+	/* Sin el «refuerzo de texto» de los navegadores del teléfono: agranda la navegación de una fila y no entra. */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 .lnd *,
@@ -278,8 +281,7 @@
 	order: 3;
 	display: flex;
 	flex: 1 1 100%;
-	justify-content: center;
-	gap: 0.2rem;
+	gap: 0.1rem;
 	overflow-x: auto;
 	scrollbar-width: none;
 }
@@ -288,11 +290,20 @@
 	display: none;
 }
 
+/* Centrado «seguro»: con margen automático en los extremos, si no entran el primero no queda cortado a la izquierda. */
+.lnd-nav a:first-child {
+	margin-left: auto;
+}
+
+.lnd-nav a:last-child {
+	margin-right: auto;
+}
+
 .lnd-nav a {
 	flex: none;
-	padding: 0.45rem 0.7rem;
+	padding: 0.45rem 0.65rem;
 	border-radius: 999px;
-	font-size: 0.9rem;
+	font-size: 0.875rem;
 	font-weight: 500;
 	color: var(--lnd-tx2);
 	transition: background-color 160ms ease, color 160ms ease;
@@ -322,68 +333,57 @@
 .lnd-hero {
 	position: relative;
 	overflow: hidden;
-	padding: 3.5rem 1.25rem 0;
+	padding: 3rem 1.25rem 3.5rem;
 	text-align: center;
 	background-color: var(--lnd-bg);
 	background-image:
-		radial-gradient(120% 55% at 20% 0%, rgba(11, 132, 248, 0.22), transparent 60%),
-		radial-gradient(100% 50% at 85% 100%, rgba(58, 49, 252, 0.16), transparent 55%);
+		radial-gradient(110% 50% at 15% 0%, rgba(11, 132, 248, 0.2), transparent 60%),
+		radial-gradient(90% 45% at 95% 100%, rgba(58, 49, 252, 0.14), transparent 55%);
 }
 
 .lnd-hero__grilla {
-	max-width: 62rem;
+	display: grid;
+	gap: 2.6rem;
+	max-width: 1120px;
 	margin: 0 auto;
+}
+
+.lnd-hero__texto .lnd-eyebrow {
+	max-width: 30rem;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 .lnd-hero h1 {
 	margin: 0 auto;
-	max-width: 17em;
-	font-size: clamp(2.3rem, 8.6vw, 5rem);
-	line-height: 1.04;
+	max-width: 14em;
+	font-size: clamp(2.4rem, 9.6vw, 4.4rem);
+	line-height: 1.03;
 	font-weight: 700;
 	letter-spacing: -0.035em;
 	text-wrap: balance;
 }
 
+/* «por fin en orden.» en el color de acento (el degradé de la marca, recortado al texto), en su propia línea. */
+.lnd-acento {
+	display: block;
+	background: var(--lnd-gradiente);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
 .lnd-hero .lnd-sub {
-	max-width: 36rem;
+	max-width: 33rem;
 }
 
-.lnd-chips {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 0.5rem;
-	margin: 1.6rem 0 0;
-	padding: 0;
-	list-style: none;
-}
-
-.lnd-chip {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.45rem;
-	padding: 0.45rem 0.85rem;
-	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.75);
-	border: 1px solid var(--lnd-borde);
-	font-size: 0.875rem;
-	font-weight: 500;
+.lnd-sub b {
+	font-weight: 600;
 	color: var(--lnd-tx);
 }
 
-.lnd-chip i {
-	width: 0.5rem;
-	height: 0.5rem;
-	border-radius: 50%;
-}
-
-.lnd-punto--azul { background: var(--lnd-azul); }
-.lnd-punto--naranja { background: var(--lnd-naranja); }
-.lnd-punto--verde { background: var(--lnd-verde); }
-
 .lnd-hero__acciones {
-	margin-top: 2rem;
+	margin-top: 1.9rem;
 }
 
 .lnd-checks {
@@ -406,12 +406,13 @@
 
 .lnd-precio-linea {
 	display: inline-block;
-	margin: 1.4rem 0 0;
+	margin: 1.3rem 0 0;
 	padding: 0.55rem 1.1rem;
-	border-radius: 999px;
+	border-radius: 1.2rem;
 	background: rgba(255, 255, 255, 0.75);
 	border: 1px solid var(--lnd-borde);
 	font-size: 0.9rem;
+	line-height: 1.4;
 	color: var(--lnd-tx2);
 }
 
@@ -420,42 +421,376 @@
 	font-weight: 700;
 }
 
-/* La foto de Lucas y el chat: una pieza grande que sube desde abajo del texto, como el producto en una página de
-   Apple. */
-.lnd-hero__foto {
-	position: relative;
-	height: 20rem;
-	margin: 2.8rem auto 0;
-	max-width: 62rem;
-	overflow: hidden;
-	border-radius: 1.75rem 1.75rem 0 0;
-	box-shadow: var(--lnd-sombra-fuerte);
+/* ---------- La notebook del hero (HeroPantalla.vue) ----------
+   Todo en `em`: el tamaño base es 1/80 del ancho del contenedor, así el dibujo se escala entero (teléfono o compu).
+   El `font-size` de reserva es para los navegadores sin unidades de contenedor. */
+
+.lnd-hero__visual {
+	min-width: 0;
 }
 
-.lnd-hero__foto > img {
+.lnd-pc {
+	container-type: inline-size;
 	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	object-position: center 30%;
+	max-width: 46rem;
+	margin: 0 auto;
+	text-align: left;
 }
 
-.lnd-hero__burbuja {
-	position: absolute;
-	z-index: 2;
-	right: 1rem;
-	bottom: 0;
-	width: 52%;
-	max-width: 17rem;
-	border-radius: 1.1rem 1.1rem 0 0;
-	overflow: hidden;
-	border: 4px solid #fff;
-	border-bottom: 0;
-	box-shadow: 0 20px 50px rgba(16, 24, 40, 0.3);
+/* 🔴 El tamaño base va en los HIJOS del contenedor: las unidades `cqw` de un elemento miden a su contenedor ANTERIOR,
+   no a sí mismo (puesto en `.lnd-pc` salía del ancho de la ventana y la notebook desbordaba en la compu). */
+.lnd-pc__escena,
+.lnd-pc__imagen {
+	font-size: 5px;
+	font-size: calc(100cqw / 80);
 }
 
-.lnd-hero__burbuja img {
+.lnd-pc__imagen {
 	width: 100%;
 	height: auto;
+	border-radius: 1.2rem;
+}
+
+.lnd-pc__escena {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 80 / 58;
+}
+
+.lnd-pc__notebook {
+	position: absolute;
+	top: 4.5em;
+	right: 0;
+	width: 74em;
+	filter: drop-shadow(0 3em 3.5em rgba(16, 24, 40, 0.28));
+}
+
+/* Marco oscuro de la pantalla. */
+.lnd-pc__marco {
+	padding: 1.7em 1.7em 1.9em;
+	border-radius: 2.2em 2.2em 0.8em 0.8em;
+	background: linear-gradient(160deg, #2a3350, #11182f);
+	box-shadow: inset 0 0 0 0.18em rgba(255, 255, 255, 0.1);
+}
+
+.lnd-pc__pantalla {
+	display: grid;
+	grid-template-columns: 13em minmax(0, 1fr);
+	height: 41em;
+	border-radius: 0.8em;
+	overflow: hidden;
+	background: #f3f5fb;
+	color: #1c2333;
+	font-size: 1em;
+}
+
+/* Barra lateral oscura. */
+.lnd-pc__lateral {
+	padding: 1.5em 1.1em;
+	background: #101a3a;
+	color: #c3cbe6;
+}
+
+.lnd-pc__marca {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+	margin: 0 0 1.5em;
+	font-size: 1.2em;
+	font-weight: 700;
+	white-space: nowrap;
+	color: #fff;
+}
+
+.lnd .lnd-pc__marca img {
+	width: 1.5em;
+	height: 1.5em;
+}
+
+.lnd-pc__lateral ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lnd-pc__lateral li {
+	display: flex;
+	align-items: center;
+	gap: 0.8em;
+	margin-bottom: 0.25em;
+	padding: 0.7em 0.8em;
+	border-radius: 0.8em;
+	font-size: 1.25em;
+	font-weight: 500;
+	line-height: 1;
+}
+
+.lnd-pc__lateral li i {
+	flex: none;
+	width: 1em;
+	height: 1em;
+	border-radius: 0.3em;
+	background: rgba(195, 203, 230, 0.35);
+}
+
+.lnd-pc__lateral .lnd-pc__modulo--activo {
+	background: var(--lnd-gradiente);
+	color: #fff;
+}
+
+.lnd-pc__lateral .lnd-pc__modulo--activo i {
+	background: rgba(255, 255, 255, 0.85);
+}
+
+/* Contenido: el tablero de Reportes. */
+.lnd-pc__contenido {
+	min-width: 0;
+	padding: 1.6em 1.8em;
+}
+
+.lnd-pc__cabecera {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.lnd-pc__titulo {
+	margin: 0;
+	font-size: 2.2em;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.lnd-pc__periodo {
+	padding: 0.4em 1em;
+	border-radius: 999px;
+	background: #fff;
+	border: 0.1em solid #dfe5f1;
+	font-size: 1.15em;
+	color: #566078;
+}
+
+.lnd-pc__solapas {
+	display: flex;
+	gap: 0.4em;
+	margin: 1em 0 1.1em;
+	border-bottom: 0.1em solid #dfe5f1;
+	font-size: 1.2em;
+	color: #566078;
+	white-space: nowrap;
+}
+
+.lnd-pc__solapas span {
+	padding: 0.5em 0.8em;
+	margin-bottom: -0.1em;
+}
+
+.lnd-pc__solapas .lnd-pc__solapa--activa {
+	border-bottom: 0.2em solid var(--lnd-azul);
+	font-weight: 600;
+	color: #0a62c0;
+}
+
+.lnd-pc__kpis {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.9em;
+}
+
+.lnd-pc__kpi {
+	padding: 0.9em 1em;
+	border-radius: 1em;
+	background: #fff;
+	box-shadow: 0 0.2em 0.8em rgba(15, 23, 42, 0.07);
+}
+
+.lnd-pc__kpi span {
+	display: block;
+	font-size: 1.05em;
+	color: #6b7590;
+}
+
+.lnd-pc__kpi b {
+	display: block;
+	margin-top: 0.3em;
+	font-size: 1.55em;
+	letter-spacing: -0.02em;
+}
+
+.lnd-pc__kpi:nth-child(4) b {
+	color: #15803d;
+}
+
+.lnd-pc__tarjeta {
+	margin-top: 1em;
+	padding: 1.1em 1.2em;
+	border-radius: 1em;
+	background: #fff;
+	box-shadow: 0 0.2em 0.8em rgba(15, 23, 42, 0.07);
+}
+
+.lnd-pc__tarjeta-titulo {
+	margin: 0 0 0.8em;
+	font-size: 1.35em;
+	font-weight: 600;
+}
+
+.lnd-pc__apilada {
+	display: flex;
+	height: 3.4em;
+	border-radius: 0.8em;
+	overflow: hidden;
+}
+
+.lnd-pc__tramo {
+	display: flex;
+	align-items: center;
+	padding: 0 0.9em;
+	font-size: 1.1em;
+	font-weight: 600;
+	color: #fff;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.lnd-pc__tramo--mercaderia { background: #3a31fc; }
+.lnd-pc__tramo--gastos { background: #fa7e06; padding: 0 0.5em; }
+.lnd-pc__tramo--resultado { background: #16a34a; padding: 0 0.5em; }
+
+.lnd-pc__barras {
+	display: flex;
+	align-items: flex-end;
+	gap: 1.1em;
+	height: 9em;
+	margin-top: 1.1em;
+	padding: 0 0.4em;
+	border-bottom: 0.1em solid #e5e9f3;
+}
+
+.lnd-pc__barras i {
+	flex: 1;
+	border-radius: 0.5em 0.5em 0 0;
+	background: linear-gradient(180deg, #5aa9ff, #bfdcff);
+}
+
+/* Base de la notebook. */
+.lnd-pc__base {
+	position: relative;
+	height: 2.2em;
+	margin: 0 -4em;
+	border-radius: 0 0 2.4em 2.4em;
+	background: linear-gradient(180deg, #d9deea, #aeb6c9);
+}
+
+.lnd-pc__base::before {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 0;
+	width: 12em;
+	height: 0.8em;
+	transform: translateX(-50%);
+	border-radius: 0 0 1em 1em;
+	background: #8f98ae;
+}
+
+/* Tarjetas flotantes, superpuestas a la notebook. */
+.lnd-pc__flota {
+	position: absolute;
+	z-index: 2;
+	padding: 1.4em 1.6em;
+	border-radius: 1.6em;
+	background: #fff;
+	color: #1c2333;
+	box-shadow: 0 2.4em 4.5em -1.2em rgba(16, 24, 40, 0.4), 0 0 0 0.1em rgba(28, 35, 51, 0.06);
+	animation: lnd-flotar-tarjeta 7s ease-in-out infinite;
+}
+
+.lnd-pc__flota--listado {
+	left: 0;
+	bottom: 1.5em;
+	width: 36em;
+}
+
+.lnd-pc__flota-titulo {
+	margin: 0 0 0.8em;
+	font-size: 1.7em;
+	font-weight: 700;
+}
+
+.lnd-pc__fila {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 4em 6.5em;
+	gap: 0.6em;
+	padding: 0.7em 0;
+	border-top: 0.1em solid #eef1f7;
+	font-size: 1.3em;
+	white-space: nowrap;
+}
+
+.lnd-pc__fila span:first-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lnd-pc__fila > :nth-child(n + 2) {
+	text-align: right;
+}
+
+.lnd-pc__fila--cabecera {
+	border-top: 0;
+	padding-top: 0;
+	font-size: 1.05em;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #7a849c;
+}
+
+.lnd-pc__flota--factura {
+	display: flex;
+	align-items: center;
+	gap: 1.2em;
+	right: 1.5em;
+	top: 0;
+	padding: 1.2em 1.7em 1.2em 1.3em;
+	animation-delay: -3.5s;
+}
+
+.lnd-pc__flota--factura b {
+	display: block;
+	font-size: 1.5em;
+}
+
+.lnd-pc__flota--factura span:not(.lnd-pc__tilde) {
+	display: block;
+	margin-top: 0.15em;
+	font-size: 1.2em;
+	color: #566078;
+}
+
+.lnd-pc__tilde {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 2.6em;
+	height: 2.6em;
+	border-radius: 50%;
+	background: #16a34a;
+	color: #fff;
+	font-size: 1.4em;
+	font-weight: 700;
+}
+
+@keyframes lnd-flotar-tarjeta {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-0.9em);
+	}
 }
 
 /* ---------- Prueba social ---------- */
@@ -1504,22 +1839,11 @@
 	}
 
 	.lnd-hero {
-		padding: 5.5rem 2rem 0;
+		padding: 4.5rem 2rem 5rem;
 	}
 
-	.lnd-hero__foto {
-		height: 30rem;
-		margin-top: 3.6rem;
-		border-radius: 2rem 2rem 0 0;
-	}
-
-	.lnd-hero__foto > img {
-		object-position: center 20%;
-	}
-
-	.lnd-hero__burbuja {
-		right: 2.5rem;
-		max-width: 19rem;
+	.lnd-pc {
+		max-width: 52rem;
 	}
 
 	.lnd-logos {
@@ -1611,13 +1935,37 @@
    ========================================================================= */
 
 @media (min-width: 960px) {
+	/* Escritorio: texto a la izquierda, la notebook a la derecha. */
 	.lnd-hero {
-		padding-top: 6.5rem;
+		padding: 5rem 2.5rem 5.5rem;
+		text-align: left;
 	}
 
-	.lnd-hero__foto {
-		max-width: 54rem;
-		height: 38rem;
+	.lnd-hero__grilla {
+		max-width: 1200px;
+		grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.3fr);
+		gap: 2rem;
+		align-items: center;
+	}
+
+	.lnd-hero__texto .lnd-eyebrow,
+	.lnd-hero .lnd-sub {
+		margin-left: 0;
+		text-align: left;
+	}
+
+	.lnd-hero h1 {
+		margin-left: 0;
+		font-size: clamp(2.6rem, 4vw, 3.8rem);
+	}
+
+	.lnd-hero .lnd-botones,
+	.lnd-checks {
+		justify-content: flex-start;
+	}
+
+	.lnd-pc {
+		max-width: none;
 	}
 
 	.lnd-encabezado {
@@ -1680,7 +2028,6 @@
 		backdrop-filter: none;
 	}
 
-	.lnd-chip,
 	.lnd-precio-linea {
 		background: #fff;
 	}
