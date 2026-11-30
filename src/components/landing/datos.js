@@ -42,30 +42,64 @@ export const PROMO = {
 export const NEGOCIOS_QUE_LO_USAN = 'Ferreterías, corralones y distribuidoras que ya lo usan'
 
 /**
- * La ficha de Google, tal como la muestra Google (copiado de `recorrido/SeccionResenas.vue`, donde está
- * explicado por qué la cantidad no se deriva de las tarjetas).
+ * La ficha de Google. Desde el 30/11/2026 (Lucas) la página muestra SÓLO las estrellas y el link a la ficha: ni la cantidad de
+ * reseñas ni el promedio en número (la ficha tiene pocas y prefiere no decirlo). Por eso acá queda únicamente el enlace.
  */
 export const GOOGLE = {
   perfil: 'https://maps.app.goo.gl/xQqz5B2BurGHxXyU7',
-  promedio: '5,0',
-  cantidad: 5,
 }
 
 /**
- * El video de «Miralo funcionando». 🔴 El pedido decía «video de 40 s»: no hay ninguno publicado de esa
- * duración. Se usa la pieza 04 de la campaña Imperio («atención al cliente»): es vertical, es la que más
- * se vio como anuncio desde el 11/11/2026 (así la landing continúa el anuncio) y termina en «Probá gratis
- * 7 días». Las otras piezas publicadas terminan en «Probá la demo». Se baja solo al tocar.
+ * Las reseñas de Google que corren en la cinta de clientes, TEXTUALES (copiadas de `recorrido/SeccionResenas.vue`, que a su
+ * vez las copió de la ficha real el 11/9/2026: con su ortografía, sus signos y sus emojis). 🔴 No se redactan ni se
+ * «mejoran», y no se inventa un negocio: `negocio` es lo que se muestra debajo de las estrellas. Innovate Materiales y Secure
+ * Point son el nombre del comercio tal como firman; Elkri ticon y Sergio Srebernich no dicen negocio, así que va el nombre
+ * de la persona como figura en Google.
  *
- * Es una copia LIVIANA del anuncio (`meta-imperio-04-9x16.mp4` pesa 48 MB a 1440×2560): 720×1280, 1,6
- * Mbps, 4,3 MB, faststart. Subida el 13/11/2026 con nombre nuevo (sha256 84db567f3b56a8c0…065e,
- * verificada byte a byte contra el dominio público, con rangos 206).
+ * @type {Array<{autor: string, negocio: string, estrellas: number, texto: string}>}
  */
-export const VIDEO_FUNCIONANDO = {
-  url: 'https://videos.comerciocity.store/landing-miralo-funcionando-i04-720p-v1.mp4',
-  segundos: 22,
-  titulo: 'Un cliente pregunta por WhatsApp y el agente le contesta con el stock del sistema',
-}
+export const RESENAS_GOOGLE = [
+  {
+    autor: 'Innovate Materiales',
+    negocio: 'Innovate Materiales',
+    estrellas: 5,
+    texto:
+      'Excelente el programa, súper completo y la atención de Lucas un 10! Enseñan súper ' +
+      'claro a usarlo, paciencia extra a los emprendedores que tenemos todo desordenado🤭, ' +
+      'incluso fueron adaptando muchas cosas que pedíamos específicas para nuestro rubro! ' +
+      'Todo personalizado, ya vamos 1 año y sigue igual la atención y el soporte cuando no ' +
+      'entendes algo! Realmente el negocio no habría progresado sin el orden que no dio ' +
+      'esto! Fue una decisión acertada😃',
+  },
+  {
+    autor: 'Elkri ticon',
+    negocio: 'Elkri ticon',
+    estrellas: 5,
+    texto:
+      'Lo estoy usando en mi local hace varios años, me ayudo mucho a ordenar un montón de ' +
+      'datos sueltos, llevo al día el stock, devoluciones, facturación, compras. ' +
+      'Aparte, Lucas(genio), siempre estuvo ayudándonos desde el principio hasta que le ' +
+      'agarramos la mano. Siempre sumando también nuevas herramientas que le hemos ' +
+      'solicitado, y respondiendo siempre en las complicaciones y dudas que han aparecido. ' +
+      'Aparte de varias herramientas más.',
+  },
+  {
+    autor: 'Sergio Srebernich',
+    negocio: 'Sergio Srebernich',
+    estrellas: 5,
+    texto:
+      'Excelente Sistema!! Me cambio la vida para mejor!! Ya que en esta bendita económica ' +
+      'variable que tenemos, @ComercioCity me lo soluciono! Muy recomendable.',
+  },
+  {
+    autor: 'Secure Point - Del Viso -',
+    negocio: 'Secure Point, Del Viso',
+    estrellas: 5,
+    texto:
+      'Muy buen sistema de gestión financiera, muy sencillo de entender y usar ! Lo ' +
+      'recomendamos!!',
+  },
+]
 
 /**
  * Las tres partes. Fuente: posicionamiento §1 (gestión, ARCA, cuentas corrientes, listas de
@@ -97,52 +131,128 @@ export const PARTES = [
 ]
 
 /**
- * El antes y el ahora. Las imágenes son cuadros de los reels de Lucas aprobados el 23/10/2026: el
- * «antes» en blanco y negro y el «ahora» con la conversación real con el asistente (datos de la demo).
- * Los textos describen exactamente lo que muestra cada conversación.
+ * Las funciones de la sección «Lo que usás todos los días» (misión `landing-gestion-ordenada`, 30/11/2026). Son CINCO por
+ * ahora (la recomendación del Coordinador; Lucas elige entre 15 propuestas y las cambia acá, sin tocar el componente: se
+ * reemplaza la entrada y se mantiene la `clave`, que además elige el ícono en `Funciones.vue`).
+ *
+ * 🔴 Cada viñeta está respaldada por el manual del sistema (`manual_sistema/`), no es redacción libre:
+ *   - arca → vender/facturacion.md (se factura al guardar la venta; A, B y C según el cliente; notas de crédito; si ARCA
+ *     rechaza, la venta queda guardada y se reintenta desde «problemas al facturar»).
+ *   - stock → listado/stock-y-depositos.md y alertas/alertas.md (movimientos entre depósitos con «Mover stock»; mínimo y
+ *     máximo por sucursal; alerta de artículos bajo el mínimo).
+ *   - precios_proveedor → general/importacion-con-ia.md y listado/precios.md (importación del Excel con el cálculo del precio
+ *     de venta; margen de ganancia; varias listas de precios; historial de cambios por lista).
+ *   - cuentas_corrientes → vender/cuenta-corriente-y-cobros.md y compras/cuenta-corriente-de-proveedores.md (pago de varias
+ *     compras juntas con un solo recibo; los recordatorios de cobro por WhatsApp REQUIEREN el paquete Agentes de IA).
+ *   - reportes → reportes/los-reportes.md (Estado de Resultados, Gráficos de ingresos, gastos y sucursales, Tesorería).
+ * Nada de Mercado Libre (no se habilita a clientes nuevos). Si una viñeta deja de ser cierta, se saca.
  */
-export const ANTES_AHORA = [
+export const FUNCIONES = [
   {
-    clave: 'factura',
-    titulo: 'La factura del proveedor',
-    antes: 'la cargabas ítem por ítem.',
-    ahora: 'le mandás la foto y queda lista para revisar.',
-    parte: 'Agente de IA',
-    alt_ahora: 'Chat con el asistente: «te paso la factura de Ferretera del Sur, cargala» y la respuesta con la compra creada para revisar.',
+    clave: 'arca',
+    titulo: 'Facturación electrónica con ARCA',
+    texto: 'Al guardar la venta sale la factura, sin entrar a la web de ARCA.',
+    puntos: [
+      'Factura A, B o C según el cliente que tengas cargado',
+      'Notas de crédito desde el mismo sistema',
+      'Si ARCA rechaza un comprobante, la venta no se pierde: queda para reintentar',
+    ],
   },
   {
     clave: 'stock',
-    titulo: 'Mercadería entre sucursales',
-    antes: 'papelitos y planillas.',
-    ahora: 'le pedís «pasá 50 unidades» y te muestra el stock de cada una.',
-    parte: 'Gestión + agente',
-    alt_ahora: 'Chat con el asistente: pide pasar 50 duchas entre sucursales y el asistente muestra el stock de cada sucursal antes de registrarlo.',
+    titulo: 'Stock por sucursal y depósito',
+    texto: 'Sabés cuánto hay en cada lugar y movés la mercadería entre ellos.',
+    puntos: [
+      'Traslados de stock entre depósitos y sucursales',
+      'Mínimo y máximo por sucursal',
+      'Aviso de los artículos que quedaron bajo el mínimo',
+    ],
   },
   {
-    clave: 'presu',
-    titulo: 'Un presupuesto',
-    antes: 'sentarte a armarlo.',
-    ahora: 'le dictás los productos y te devuelve el total.',
-    parte: 'Agente de IA',
-    alt_ahora: 'Chat con el asistente: pide un presupuesto para un cliente y el asistente lo arma con su número y su total.',
+    clave: 'precios_proveedor',
+    titulo: 'Precios al día con las listas de tus proveedores',
+    texto: 'Importás el Excel de tu proveedor y se actualizan costos y precios de venta.',
+    puntos: [
+      'Tu margen aplicado sobre el costo de cada artículo',
+      'Varias listas de precios, por ejemplo mayorista y minorista',
+      'Historial de cambios de precio por lista',
+    ],
   },
   {
-    clave: 'olvido',
-    imagen_ahora: 'recordatorio',
-    titulo: 'Lo que no te podés olvidar',
-    antes: 'se te pasaba.',
-    ahora: 'te lo recuerda a la hora que le pediste.',
-    parte: 'Agente de IA',
-    alt_ahora: 'Chat con el asistente: le pide que le recuerde un llamado a las 16:00 y a esa hora llega el recordatorio.',
+    clave: 'cuentas_corrientes',
+    titulo: 'Cuentas corrientes de clientes y proveedores',
+    texto: 'Saldos al día de lo que te deben y de lo que debés.',
+    puntos: [
+      'Pagos parciales, y varias compras juntas con un solo recibo',
+      'Pantalla de ventas sin cobrar, filtrada por antigüedad',
+      'Recordatorios de cobro por WhatsApp, con el paquete de Agentes de IA',
+    ],
+  },
+  {
+    clave: 'reportes',
+    titulo: 'Reportes de ganancia',
+    texto: 'Sabés a dónde va cada peso: ventas, costos, gastos y resultado.',
+    puntos: [
+      'Estado de Resultados del período',
+      'Gráficos de ingresos, gastos y ventas por sucursal',
+      'Tesorería: el estado de cada una de tus cajas',
+    ],
   },
 ]
 
 /**
- * Los testimonios que se ven de entrada (los mismos tres de la maqueta). Los ids son los de
- * `recorrido/testimonios.js`, que sigue siendo la fuente de los videos y las miniaturas: el titular es
- * el título de ese clip, no una cita redactada por nosotros.
+ * El antes y el ahora: los cuatro casos del reel «antes y ahora» de Lucas (reel-03), cada uno con UN video vertical que
+ * muestra primero el «antes» (Lucas en blanco y negro) y después el «ahora» (Lucas en color y la conversación real con el
+ * asistente, con datos de la demo). Los mp4 están en `public/videos/antes-ahora/` (mismo origen, ~1 MB c/u) y el póster de
+ * cada uno es un cuadro del video en `src/assets/landing/aa-<clave>.webp`. Los textos describen EXACTAMENTE lo que se ve y se
+ * dice en cada video (revisados cuadro por cuadro el 30/11/2026):
+ *   - factura: manda la foto de la factura de Ferretera del Sur y el asistente crea la compra para revisar.
+ *   - stock: pregunta cuántas duchas quedan y en qué sucursal; el asistente da el total y el de cada sucursal.
+ *   - deudas: pregunta quiénes deben más de $200.000 hace más de 20 días y le pide que les mande un recordatorio de pago.
+ *   - ventas: manda un audio y el asistente contesta cuánto se vendió ayer, en cuántas ventas y el ticket promedio.
  */
-export const TESTIMONIOS_DESTACADOS = ['ferretotal', 'fenix', 'san-blas']
+export const ANTES_AHORA = [
+  {
+    clave: 'factura',
+    video: '/videos/antes-ahora/factura.mp4',
+    titulo: 'La factura del proveedor',
+    antes: 'cargabas la compra ítem por ítem.',
+    ahora: 'le mandás la foto de la factura y te deja la compra lista para revisar.',
+    parte: 'Agente de IA',
+  },
+  {
+    clave: 'stock',
+    video: '/videos/antes-ahora/stock.mp4',
+    titulo: 'El stock de cada sucursal',
+    antes: 'tenías que llamar a alguien para que fuera a contar.',
+    ahora: 'le preguntás y te dice cuántas quedan en total y en cada sucursal.',
+    parte: 'Gestión + agente',
+  },
+  {
+    clave: 'deudas',
+    video: '/videos/antes-ahora/deudas.mp4',
+    titulo: 'Quién te debe',
+    antes: 'abrías el cuaderno y buscabas cuenta por cuenta.',
+    ahora: 'le preguntás quién te debe más de $200.000 y le pedís que les mande el recordatorio de pago.',
+    parte: 'Agente de IA',
+  },
+  {
+    clave: 'ventas',
+    video: '/videos/antes-ahora/ventas.mp4',
+    titulo: 'Cómo te fue ayer',
+    antes: 'sacabas tres reportes para saber cuánto vendiste.',
+    ahora: 'le mandás un audio y te contesta cuánto vendiste ayer.',
+    parte: 'Agente de IA',
+  },
+]
+
+/**
+ * Los testimonios que se ven de entrada (desde el 30/11/2026, cuatro: Ferretotal, Fénix, San Blas y San Cayetano, con el
+ * mejor video de este último). Los ids son los de `recorrido/testimonios.js`, que sigue siendo la fuente de los videos y las
+ * miniaturas: el titular es el título de ese clip, no una cita redactada por nosotros. La portada de cada uno es el cuadro de
+ * la persona hablando, en `src/assets/testimonios/portada-<negocio>-<nn>.webp`.
+ */
+export const TESTIMONIOS_DESTACADOS = ['ferretotal', 'fenix', 'san-blas', 'san-cayetano']
 
 /** Cómo arrancás. Fuente: el guion de bienvenida de la prueba (`analitica/prueba.js`) y el posicionamiento. */
 export const PASOS = [
@@ -162,7 +272,7 @@ export const PREGUNTAS = [
   {
     clave: 'cargar',
     pregunta: '¿Tengo que cargar todo yo?',
-    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor y listo: el sistema es gratis y lo ponés en marcha vos. Si preferís que lo hagamos nosotros, está la implementación asistida, opcional y de pago único (USD 400): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Cuando importás tus datos se borran los de ejemplo.',
+    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor y lo ponés en marcha vos. Si preferís que lo hagamos nosotros, está la implementación asistida, opcional y de pago único en pesos (ver «Lo que cuesta»): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Cuando importás tus datos se borran los de ejemplo.',
   },
   {
     clave: 'nunca',
@@ -201,40 +311,27 @@ export const PREGUNTAS = [
 ]
 
 // ---------------------------------------------------------------------------------------
-// Los planes. Movidos tal cual desde recorrido/SeccionPrecio.vue (13/11/2026).
+// Los precios: la OFERTA VIGENTE v2 (26/11/2026), todo en pesos y precio final, sin IVA.
 // ---------------------------------------------------------------------------------------
 
+/*
+ * 🔴 FUENTE ÚNICA = el admin: `GET https://api-admin.comerciocity.com/api/landing/precios` (público, contrato v2 de
+ * `PreciosVigentesSettings`). `Precios.vue` lo pide al montarse y, si responde bien, usa SUS cifras (ver
+ * `precios_desde_admin` más abajo); si falla o tarda más de 4 segundos, la página se queda con estas, que son las de los
+ * valores por defecto del admin al 30/11/2026. Si Lucas cambia un precio en el admin, el respaldo de acá se actualiza a mano
+ * cuando haya un momento: la página igual muestra lo del admin.
+ */
+
 /**
- * Las TRES mensualidades (Lucas, 20/11/2026): se quitó Plus y Empresa pasó a operaciones ilimitadas; los importes,
- * los usuarios y el excedente de Inicial e Intermedio no cambian. Cómo se armaron originalmente (3/11/2026, cuatro
- * planes; el de Plus y los cortes de Empresa quedan como historia, ya no se publican):
- *
- * - LA REFERENCIA. Contagram (contagram.com, leído el 3/11/2026): es el único competidor que
- *   corta sus planes por OPERACIONES (ventas + compras + gastos) y no por comprobantes de
- *   venta, y es lo que Lucas pidió copiar. Sus planes, sin IVA: Inicial $58.900 (0 a 100
- *   operaciones, 1 usuario, excedente $800), Intermedio $89.900 (101 a 250, 2 usuarios,
- *   $600), Plus $209.900 (251 a 500, 2 usuarios, $200), Empresa $276.900 (501 a 3.000,
- *   3 usuarios, $80); usuario adicional $32.000. Dux y Contabilium se miraron el mismo día
- *   para ubicarse (`00-precios-contagram-y-guion.md` §2b del programa): cortan por
- *   comprobantes de venta y no son la referencia.
- * - EL PRECIO. 5 % menos que el número que publica Contagram (su neto, sin IVA), y ese es el
- *   precio FINAL nuestro: no se le suma IVA (esquema A, elegido por Lucas el 3/11/2026).
- *   Inicial $58.900 × 0,95 = $55.955 → $55.900; Intermedio $85.405 → $85.400; Plus $199.405 →
- *   $199.400; Empresa $263.055 → $263.000. Se redondea siempre para abajo, a la centena, para
- *   que la diferencia nunca quede por debajo del 5 % (como se hizo el 26/10 con Dux).
- *   Excedentes: $760 / $570 / $190 / $76. Usuario extra: $32.000 × 0,95 = $30.400.
- * - LO QUE SE VE. La mitad: $27.950 / $42.700 / $99.700 / $131.500, porque los primeros tres
- *   meses tienen el 50 % de descuento y Lucas pidió mostrar ya ese número, sin decir cuánto
- *   queda después (`mensual` queda acá como referencia y es lo que dice el manual de precios).
- * - LOS NOMBRES Y LOS CORTES. Los de Contagram: Inicial, Intermedio, Plus y Empresa; 0-100,
- *   101-250, 251-500 y 501-3.000. Más de 3.000, a medida.
- * - USUARIOS. 1 / 2 / 2 / 3 incluidos, como Contagram.
+ * Las TRES mensualidades de gestión (oferta v2): se miden por operaciones (ventas + compras + gastos). `mensual` es el abono
+ * lleno; `promocional` es lo que se MUESTRA, con el 50 % de descuento de los primeros 3 meses (Lucas, 3/11/2026: mostrar ya
+ * ese número). Empresa no tiene tope de operaciones ni excedente.
  */
 export const PLANES = [
   {
     clave: 'inicial',
     nombre: 'Inicial',
-    limite: 'Hasta 100 operaciones por mes',
+    limite: 'De 0 a 200 operaciones por mes',
     mensual: 55900,
     promocional: 27950,
     usuarios: 1,
@@ -244,7 +341,7 @@ export const PLANES = [
   {
     clave: 'intermedio',
     nombre: 'Intermedio',
-    limite: 'De 101 a 250 operaciones por mes',
+    limite: 'De 201 a 600 operaciones por mes',
     mensual: 85400,
     promocional: 42700,
     usuarios: 2,
@@ -255,9 +352,9 @@ export const PLANES = [
   {
     clave: 'empresa',
     nombre: 'Empresa',
-    limite: 'Operaciones ilimitadas',
-    mensual: 263000,
-    promocional: 131500,
+    limite: 'Operaciones ilimitadas (desde 601)',
+    mensual: 182700,
+    promocional: 91350,
     usuarios: 3,
     /* Sin excedente: Empresa no tiene tope de operaciones (Lucas, 20/11/2026). */
     excedente: null,
@@ -265,13 +362,38 @@ export const PLANES = [
   },
 ]
 
+/** Cada usuario adicional, por mes, en cualquier plan. */
+export const USUARIO_EXTRA = 19000
+
+/** La tienda online: una mensualidad, sin descuento. */
+export const TIENDA = {
+  mensual: 24900,
+}
+
 /**
- * La implementación asistida: servicio OPCIONAL, pago único, que NO es parte de las mensualidades ni del sistema
- * gratis (Lucas, 20/11/2026; reemplaza lo de «implementación gratis» del manual anterior). El monto está en dólares.
- * 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica acá.
+ * Los paquetes de Agentes de IA (incluyen el agente de WhatsApp), por mes. Se cotizan con el dólar y se actualizan: por eso
+ * la página aclara «montos en pesos, se actualizan con la cotización del dólar».
+ */
+export const AGENTES = [
+  { clave: 'inicial', nombre: 'Inicial', mensual: 20100 },
+  { clave: 'pro', nombre: 'Pro', mensual: 60300 },
+  { clave: 'max', nombre: 'Max', mensual: 140700 },
+]
+
+/**
+ * La implementación asistida: servicio OPCIONAL, de pago único en pesos, que NO es parte de las mensualidades. Cuesta lo
+ * mismo por cada producto (gestión, tienda o agentes); las tres juntas tienen un descuento. Se arranca con la mitad, que no
+ * es reembolsable. 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica.
  */
 export const IMPLEMENTACION = {
-  precio_usd: 400,
+  /** Por producto. */
+  precio: 628400,
+  /** Las tres juntas, con el descuento ya aplicado. */
+  las_tres: 1319640,
+  /** Descuento de las tres juntas, en %. */
+  descuento: 30,
+  /** Con cuánto se arranca, en %. */
+  anticipo: 50,
   /** Cómo se dice el pago. */
   pago: 'Pago único',
   incluye: [
@@ -282,8 +404,93 @@ export const IMPLEMENTACION = {
   ],
 }
 
-/** Cada usuario adicional, por mes, en cualquier plan (Contagram $32.000 × 0,95 → $30.400). */
-export const USUARIO_EXTRA = 30400
+/**
+ * Traduce lo que devuelve el admin (`GET landing/precios`, contrato v2) a las cifras que muestra la landing, con la misma
+ * forma que las constantes de arriba. Devuelve null si la respuesta no es una v2 completa y válida (sin tocar nada: la página
+ * se queda con el respaldo local).
+ *
+ * @param {object|null} contrato Cuerpo JSON de la respuesta.
+ * @returns {{planes: Array, usuario_extra: number, tienda: {mensual: number}, agentes: Array, implementacion: object,
+ *   descuento: {porcentaje: number, meses: number}}|null}
+ */
+export function precios_desde_admin(contrato) {
+  const numero = function (valor) {
+    return typeof valor === 'number' && isFinite(valor) && valor >= 0
+  }
+  try {
+    if (!contrato || contrato.version !== 2 || !contrato.gestion || !Array.isArray(contrato.gestion.planes)) {
+      return null
+    }
+    const gestion = contrato.gestion
+    if (gestion.planes.length < 3 || !numero(gestion.usuario_extra)) {
+      return null
+    }
+    const bienvenida = gestion.descuento_bienvenida || {}
+    const porcentaje = numero(bienvenida.porcentaje) ? bienvenida.porcentaje : 0
+    const meses = numero(bienvenida.meses) ? bienvenida.meses : 0
+    const con_descuento = porcentaje > 0 && meses > 0
+
+    const planes = gestion.planes.map(function (plan, indice) {
+      if (!plan || !numero(plan.abono) || !numero(plan.usuarios) || typeof plan.nombre !== 'string') {
+        throw new Error('plan inválido')
+      }
+      const respaldo = PLANES[indice] || {}
+      const limite = plan.hasta === null || plan.hasta === undefined
+        ? 'Operaciones ilimitadas (desde ' + plan.desde + ')'
+        : 'De ' + plan.desde + ' a ' + plan.hasta + ' operaciones por mes'
+      return {
+        clave: plan.clave || respaldo.clave,
+        nombre: plan.nombre,
+        limite: limite,
+        mensual: plan.abono,
+        promocional: con_descuento ? Math.round(plan.abono * (100 - porcentaje) / 100) : plan.abono,
+        usuarios: plan.usuarios,
+        excedente: numero(plan.excedente) && plan.excedente > 0 ? plan.excedente : null,
+        para: respaldo.para || '',
+        destacado: !!respaldo.destacado,
+      }
+    })
+
+    if (!contrato.tienda || !numero(contrato.tienda.mensualidad)) {
+      return null
+    }
+    if (!contrato.agentes || !Array.isArray(contrato.agentes.paquetes) || !contrato.agentes.paquetes.length) {
+      return null
+    }
+    const agentes = contrato.agentes.paquetes.map(function (paquete) {
+      if (!paquete || !numero(paquete.mensualidad) || typeof paquete.nombre !== 'string') {
+        throw new Error('paquete inválido')
+      }
+      return { clave: paquete.clave, nombre: paquete.nombre, mensual: paquete.mensualidad }
+    })
+
+    const impl = contrato.implementaciones
+    if (!impl || !Array.isArray(impl.items) || !impl.items.length || !impl.tres_juntos) {
+      return null
+    }
+    const primero = impl.items[0]
+    if (!primero || !numero(primero.precio) || !numero(impl.tres_juntos.precio)) {
+      return null
+    }
+    const implementacion = Object.assign({}, IMPLEMENTACION, {
+      precio: primero.precio,
+      las_tres: impl.tres_juntos.precio,
+      descuento: numero(impl.tres_juntos.descuento_porcentaje) ? impl.tres_juntos.descuento_porcentaje : IMPLEMENTACION.descuento,
+      anticipo: numero(impl.anticipo_porcentaje) ? impl.anticipo_porcentaje : IMPLEMENTACION.anticipo,
+    })
+
+    return {
+      planes: planes,
+      usuario_extra: gestion.usuario_extra,
+      tienda: { mensual: contrato.tienda.mensualidad },
+      agentes: agentes,
+      implementacion: implementacion,
+      descuento: { porcentaje: porcentaje, meses: meses },
+    }
+  } catch (error) {
+    return null
+  }
+}
 
 /** El punto de miles de Argentina: 27.950. */
 const FORMATO_PESOS = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 })
@@ -296,13 +503,13 @@ export function formatear_pesos(monto) {
   return '$' + FORMATO_PESOS.format(monto)
 }
 
-/** Lo que incluye la mensualidad, con las palabras de Lucas (26/10/2026 y 3/11/2026). */
+/** Lo que incluye la mensualidad, con las palabras de Lucas (26/10/2026 y 3/11/2026). La usa el recorrido anterior (sin montar). */
 export const INCLUYE = [
   { icono: 'bi-laptop', texto: 'Acceso al sistema desde cualquier dispositivo.' },
     { icono: 'bi-bag-check', texto: 'La tienda online de tu negocio funcionando 24/7.', etiqueta: 'si sumás Tienda' },
   { icono: 'bi-stars', texto: 'El sistema de agentes, con los tokens para usarlo.', etiqueta: 'si sumás Agentes' },
   { icono: 'bi-whatsapp', texto: 'Soporte por WhatsApp de por vida.' },
-  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación asistida (opcional, USD 400 pago único).' },
+  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación asistida (opcional, de pago único).' },
   { icono: 'bi-arrow-repeat', texto: 'Actualizaciones constantes de la plataforma.' },
 ]
 

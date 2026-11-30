@@ -30,6 +30,14 @@ export const WHATSAPP_REFERENCIAS_URL = String(import.meta.env.VITE_WHATSAPP_REF
 export const ADMIN_API_BASE = String(import.meta.env.VITE_ADMIN_API_BASE ||
   'https://api-admin.comerciocity.com/api').trim()
 
+/**
+ * GET: los precios vigentes (oferta v2) que muestra la sección «Lo que cuesta» (misión `landing-gestion-ordenada`). Es público y
+ * sin credenciales; si falla o tarda más de 4 segundos, la landing se queda con el respaldo de `landing/datos.js`. Para probar
+ * contra otro admin se pisa con `VITE_LANDING_PRECIOS_URL` en el `.env`.
+ */
+export const LANDING_PRECIOS_URL = String(import.meta.env.VITE_LANDING_PRECIOS_URL ||
+  'https://api-admin.comerciocity.com/api/landing/precios').trim()
+
 /** GET: los turnos libres que ofrece el admin (contrato §3 del plan). */
 export const AGENDA_TURNOS_URL = unir_url(ADMIN_API_BASE, '/landing/agenda/turnos')
 

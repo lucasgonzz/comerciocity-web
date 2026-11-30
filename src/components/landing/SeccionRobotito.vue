@@ -2,8 +2,8 @@
   <!-- Robotito: la guía que señala en la pantalla dónde tocar. Es real y está publicada (empresa 4.3.46 en adelante,
        informes `20261108-robotito-tours-soporte` y `20261110-robotito-tarjetas-y-recorridos`): se le pregunta a
        Soporte cómo se hace algo y, si la persona acepta el recorrido, Robotito la guía paso a paso sobre su propia
-       pantalla. La «pantallita» de abajo dibuja uno de los recorridos reales del catálogo: buscar un artículo en
-       Vender por nombre o por código. -->
+       pantalla. A la derecha, `RobotitoDemo` lo muestra en una animación sobre una ventana armada para el ejemplo
+       (desde el 30/11/2026: «¿Cómo cargo el pago de un cliente?»; antes era una «pantallita» estática). -->
   <section class="lnd-seccion lnd-seccion--oscura" data-seccion="robotito">
     <div class="lnd-contenedor lnd-robot-grilla">
       <div>
@@ -19,14 +19,8 @@
       </div>
 
       <div>
-        <div class="lnd-pantallita" aria-hidden="true">
-          <div class="lnd-pantallita__barra"><i></i><i></i><i></i></div>
-          <p class="lnd-pantallita__titulo">Vender</p>
-          <div class="lnd-pantallita__campo lnd-pantallita__campo--senalado">Buscá por nombre o código…</div>
-          <div class="lnd-pantallita__fila"></div>
-          <div class="lnd-pantallita__fila" style="width: 70%"></div>
-          <p class="lnd-pantallita__nota">Escribí acá el nombre del artículo o escaneá su código.</p>
-        </div>
+        <!-- La animación del recorrido «cargar el pago de un cliente» (RobotitoDemo.vue). -->
+        <robotito-demo />
         <p class="lnd-persona">Y si preferís escribir por WhatsApp, Martín, de soporte, te contesta ahí.</p>
       </div>
     </div>
@@ -35,10 +29,11 @@
 
 <script>
 import Robotito from './Robotito.vue'
+import RobotitoDemo from './RobotitoDemo.vue'
 
 export default {
   name: 'SeccionRobotito',
 
-  components: { Robotito },
+  components: { Robotito, RobotitoDemo },
 }
 </script>

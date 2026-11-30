@@ -4,17 +4,22 @@
        1 y el estilo «contraste» de la maqueta. El 29/11/2026 Lucas pidió volver al estilo claro y aireado de la versión anterior
        (ver landing.css). El orden:
 
-          1. Barra de la promo + encabezado + hero (qué es, para quién, las tres partes, botón de WhatsApp, precio).
-          2. Logos, la ficha de Google y el video corto del sistema funcionando.
-          3. Un sistema, tres partes.
-          4. Antes y ahora (cuatro casos).
-          5. Robotito.
-          6. Testimonios (tres + ver más).
-          7. Precios.
-          8. Cómo arrancás.
-          9. Preguntas frecuentes.
-         10. Cierre y pie.
+          1. Barra de la promo (fondo oscuro de marca) + encabezado pegado arriba con la navegación a las secciones
+             (Funciones, Soluciones, Casos de éxito, Precios) + hero del SISTEMA DE GESTIÓN con la notebook.
+          2. Franja de clientes: una sola cinta con los logos y las reseñas de Google.
+          3. Funciones (#funciones).
+          4. Un sistema, tres partes (#soluciones).
+          5. Antes y ahora (cuatro videos).
+          6. Robotito (animación del recorrido «cargar el pago de un cliente»).
+          7. Testimonios en video (#casos-de-exito).
+          8. Precios (#precios).
+          9. Cómo arrancás.
+         10. Preguntas frecuentes.
+         11. Cierre y pie.
          Y la barra fija de abajo (un solo botón: WhatsApp) desde que el botón del hero sale de la pantalla.
+
+       Misión `landing-gestion-ordenada` (30/11/2026): la promo pasó a fondo oscuro, el encabezado ganó los links a las
+       secciones, el hero habla sólo de gestión y apareció la sección Funciones.
 
        Reemplaza al recorrido anterior (`recorrido/Recorrido.vue`), que sigue en el repo sin montar: volver a la página
        anterior es cambiar el componente en `views/Home.vue`.
@@ -23,17 +28,34 @@
        `ViewContent`), con el mismo criterio de «vista» que tenía Recorrido.vue; el botón de WhatsApp emite
        `cta_demo_tocado` (desde el 29/11/2026 no hay botón de la prueba: el único camino es escribir por WhatsApp). -->
   <div ref="raiz" class="lnd">
+    <!-- La barra de la promo: fondo oscuro de marca, para que no se confunda con el encabezado blanco de abajo. No es
+         parte del encabezado pegado: al bajar se va con la página. -->
     <p class="lnd-promo">
-      <span class="lnd-promo__corto"><b>{{ promo.descuento_corto }}</b> · {{ promo.prueba }}</span>
-      <span class="lnd-promo__largo"><b>{{ promo.descuento }}</b> · Probalo {{ promo.prueba }}, sin tarjeta</span>
+      <span class="lnd-promo__corto"><b class="lnd-promo__pildora">50 % off</b> los primeros 3 meses · {{ promo.prueba }}</span>
+      <span class="lnd-promo__largo">
+        <b class="lnd-promo__pildora">50 % off</b> {{ promo.descuento.replace('50 % de descuento ', '') }} · Probalo
+        {{ promo.prueba }}, sin tarjeta
+      </span>
     </p>
     <header class="lnd-encabezado">
       <div class="lnd-encabezado__dentro">
-        <a href="/" aria-label="ComercioCity, inicio">
+        <a class="lnd-encabezado__logo" href="/" aria-label="ComercioCity, inicio">
           <img :src="logotipo" alt="ComercioCity" width="320" height="74" />
         </a>
+        <!-- Los links llevan a las secciones por su id. El click se resuelve a mano (ir_a_seccion) porque el scroll de
+             la página vive en <main class="sitio-scroller">, no en el documento; el href queda para abrir en otra
+             pestaña o sin JavaScript. -->
+        <nav class="lnd-nav" aria-label="Secciones de la página">
+          <a
+            v-for="enlace in enlaces"
+            :key="enlace.destino"
+            :href="'#' + enlace.destino"
+            @click="ir_a_seccion($event, enlace.destino)"
+          >{{ enlace.etiqueta }}</a>
+        </nav>
         <a
           class="lnd-encabezado__wa"
+          aria-label="¿Dudas? Escribinos por WhatsApp"
           :href="cta_url"
           target="_blank"
           rel="noopener noreferrer"
@@ -47,8 +69,9 @@
 
     <landing-hero :cta_url="cta_url" :emitir_evento="emitir_evento" />
     <prueba-social :emitir_evento="emitir_evento" />
+    <funciones />
     <tres-partes />
-    <antes-ahora />
+    <antes-ahora :emitir_evento="emitir_evento" />
     <seccion-robotito />
     <testimonios :emitir_evento="emitir_evento" />
     <precios :cta_url="cta_url" :emitir_evento="emitir_evento" />
@@ -65,6 +88,7 @@ import './landing.css'
 import IconoWhatsapp from './IconoWhatsapp.vue'
 import LandingHero from './LandingHero.vue'
 import PruebaSocial from './PruebaSocial.vue'
+import Funciones from './Funciones.vue'
 import TresPartes from './TresPartes.vue'
 import AntesAhora from './AntesAhora.vue'
 import SeccionRobotito from './SeccionRobotito.vue'
@@ -80,6 +104,17 @@ import logotipo from '../../assets/marca/logotipo-comerciocity-oscuro.png'
 /** Escalones del observador de secciones (ver `seccion_vista`): los mismos que Recorrido.vue. */
 const UMBRALES = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 1]
 
+/**
+ * Los links del encabezado: `destino` es el id de la sección (existe en su componente: Funciones, TresPartes,
+ * Testimonios y Precios) y viaja en el evento `nav_tocado`.
+ */
+const ENLACES = [
+  { destino: 'funciones', etiqueta: 'Funciones' },
+  { destino: 'soluciones', etiqueta: 'Soluciones' },
+  { destino: 'casos-de-exito', etiqueta: 'Casos de éxito' },
+  { destino: 'precios', etiqueta: 'Precios' },
+]
+
 export default {
   name: 'Landing',
 
@@ -87,6 +122,7 @@ export default {
     IconoWhatsapp,
     LandingHero,
     PruebaSocial,
+    Funciones,
     TresPartes,
     AntesAhora,
     SeccionRobotito,
@@ -108,6 +144,7 @@ export default {
   data() {
     return {
       promo: PROMO,
+      enlaces: ENLACES,
       logotipo,
       /** La barra fija se muestra cuando los botones del hero ya no están a la vista. */
       barra_visible: false,
@@ -141,6 +178,26 @@ export default {
   },
 
   methods: {
+    /**
+     * Lleva a una sección desde el encabezado. Con `scrollIntoView` el navegador respeta el `scroll-margin-top` de la
+     * sección (así el encabezado pegado no le tapa el título) y busca solo el contenedor que scrollea. Con
+     * «reducir movimiento» el salto es directo.
+     *
+     * @param {Event} evento Click del link (se frena el salto nativo del href).
+     * @param {string} destino Id de la sección.
+     * @returns {void}
+     */
+    ir_a_seccion(evento, destino) {
+      this.emitir_evento('nav_tocado', { destino: destino })
+      const seccion = document.getElementById(destino)
+      if (!seccion || typeof seccion.scrollIntoView !== 'function') {
+        return
+      }
+      evento.preventDefault()
+      const sin_movimiento = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      seccion.scrollIntoView({ behavior: sin_movimiento ? 'auto' : 'smooth', block: 'start' })
+    },
+
     /**
      * Marca `cierre_visible` mientras el botón del cierre (o el pie, que viene justo después) está en pantalla.
      *
