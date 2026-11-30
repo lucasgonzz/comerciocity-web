@@ -70,7 +70,7 @@
     <prueba-social :emitir_evento="emitir_evento" />
     <funciones />
     <tres-partes />
-    <antes-ahora />
+    <antes-ahora :emitir_evento="emitir_evento" />
     <seccion-robotito />
     <testimonios :emitir_evento="emitir_evento" />
     <precios :cta_url="cta_url" :emitir_evento="emitir_evento" />

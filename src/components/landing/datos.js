@@ -201,43 +201,48 @@ export const FUNCIONES = [
 ]
 
 /**
- * El antes y el ahora. Las imágenes son cuadros de los reels de Lucas aprobados el 23/10/2026: el
- * «antes» en blanco y negro y el «ahora» con la conversación real con el asistente (datos de la demo).
- * Los textos describen exactamente lo que muestra cada conversación.
+ * El antes y el ahora: los cuatro casos del reel «antes y ahora» de Lucas (reel-03), cada uno con UN video vertical que
+ * muestra primero el «antes» (Lucas en blanco y negro) y después el «ahora» (Lucas en color y la conversación real con el
+ * asistente, con datos de la demo). Los mp4 están en `public/videos/antes-ahora/` (mismo origen, ~1 MB c/u) y el póster de
+ * cada uno es un cuadro del video en `src/assets/landing/aa-<clave>.webp`. Los textos describen EXACTAMENTE lo que se ve y se
+ * dice en cada video (revisados cuadro por cuadro el 30/11/2026):
+ *   - factura: manda la foto de la factura de Ferretera del Sur y el asistente crea la compra para revisar.
+ *   - stock: pregunta cuántas duchas quedan y en qué sucursal; el asistente da el total y el de cada sucursal.
+ *   - deudas: pregunta quiénes deben más de $200.000 hace más de 20 días y le pide que les mande un recordatorio de pago.
+ *   - ventas: manda un audio y el asistente contesta cuánto se vendió ayer, en cuántas ventas y el ticket promedio.
  */
 export const ANTES_AHORA = [
   {
     clave: 'factura',
+    video: '/videos/antes-ahora/factura.mp4',
     titulo: 'La factura del proveedor',
-    antes: 'la cargabas ítem por ítem.',
-    ahora: 'le mandás la foto y queda lista para revisar.',
+    antes: 'cargabas la compra ítem por ítem.',
+    ahora: 'le mandás la foto de la factura y te deja la compra lista para revisar.',
     parte: 'Agente de IA',
-    alt_ahora: 'Chat con el asistente: «te paso la factura de Ferretera del Sur, cargala» y la respuesta con la compra creada para revisar.',
   },
   {
     clave: 'stock',
-    titulo: 'Mercadería entre sucursales',
-    antes: 'papelitos y planillas.',
-    ahora: 'le pedís «pasá 50 unidades» y te muestra el stock de cada una.',
+    video: '/videos/antes-ahora/stock.mp4',
+    titulo: 'El stock de cada sucursal',
+    antes: 'tenías que llamar a alguien para que fuera a contar.',
+    ahora: 'le preguntás y te dice cuántas quedan en total y en cada sucursal.',
     parte: 'Gestión + agente',
-    alt_ahora: 'Chat con el asistente: pide pasar 50 duchas entre sucursales y el asistente muestra el stock de cada sucursal antes de registrarlo.',
   },
   {
-    clave: 'presu',
-    titulo: 'Un presupuesto',
-    antes: 'sentarte a armarlo.',
-    ahora: 'le dictás los productos y te devuelve el total.',
+    clave: 'deudas',
+    video: '/videos/antes-ahora/deudas.mp4',
+    titulo: 'Quién te debe',
+    antes: 'abrías el cuaderno y buscabas cuenta por cuenta.',
+    ahora: 'le preguntás quién te debe más de $200.000 y le pedís que les mande el recordatorio de pago.',
     parte: 'Agente de IA',
-    alt_ahora: 'Chat con el asistente: pide un presupuesto para un cliente y el asistente lo arma con su número y su total.',
   },
   {
-    clave: 'olvido',
-    imagen_ahora: 'recordatorio',
-    titulo: 'Lo que no te podés olvidar',
-    antes: 'se te pasaba.',
-    ahora: 'te lo recuerda a la hora que le pediste.',
+    clave: 'ventas',
+    video: '/videos/antes-ahora/ventas.mp4',
+    titulo: 'Cómo te fue ayer',
+    antes: 'sacabas tres reportes para saber cuánto vendiste.',
+    ahora: 'le mandás un audio y te contesta cuánto vendiste ayer.',
     parte: 'Agente de IA',
-    alt_ahora: 'Chat con el asistente: le pide que le recuerde un llamado a las 16:00 y a esa hora llega el recordatorio.',
   },
 ]
 

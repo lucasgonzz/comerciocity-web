@@ -1161,83 +1161,148 @@
 
 /* ---------- Antes y ahora ---------- */
 
+/* Teléfono: cada tarjeta es el póster a la izquierda y el texto a la derecha (compacto); al tocar play, el video pasa arriba
+   a todo el ancho. Desde 768 px, grilla de tarjetas con el póster arriba. */
 .lnd-aa {
 	display: grid;
-	gap: 1.2rem;
+	gap: 1rem;
 	margin: 2.8rem 0 0;
 	padding: 0;
 	list-style: none;
 }
 
 .lnd-aa__item {
+	display: flex;
+	gap: 1rem;
+	padding: 0.9rem;
 	border-radius: var(--lnd-radio);
-	overflow: hidden;
 	border: 1px solid var(--lnd-borde);
 	background: #fff;
 	box-shadow: var(--lnd-sombra);
 }
 
-.lnd-aa__imgs {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	height: 9.5rem;
+.lnd-aa__item--abierto {
+	flex-direction: column;
 }
 
-.lnd-aa__imgs figure {
+.lnd-aa__media {
+	flex: none;
+	width: 7rem;
+}
+
+.lnd-aa__item--abierto .lnd-aa__media {
+	width: 100%;
+}
+
+.lnd-aa__poster {
 	position: relative;
-	margin: 0;
+	display: block;
+	width: 100%;
+	aspect-ratio: 9 / 16;
+	padding: 0;
+	border: 0;
+	border-radius: 1rem;
 	overflow: hidden;
+	background: #0f172a;
 }
 
-.lnd-aa__imgs img {
+.lnd-aa__poster img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	object-position: top;
 }
 
-.lnd-aa__antes img {
-	filter: grayscale(1);
-}
-
-.lnd-aa__imgs figcaption {
+.lnd-aa__play {
 	position: absolute;
-	top: 0.6rem;
-	left: 0.6rem;
-	padding: 0.2rem 0.55rem;
-	border-radius: 999px;
-	background: rgba(17, 17, 17, 0.82);
-	color: #fff;
-	font-size: 0.68rem;
-	font-weight: 600;
-	letter-spacing: 0.08em;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(180deg, transparent 55%, rgba(8, 12, 28, 0.35));
 }
 
-.lnd-aa__ahora figcaption {
-	background: var(--lnd-verde);
+.lnd-aa__play span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.94);
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+	transition: transform 160ms ease;
+}
+
+.lnd-aa__poster:hover .lnd-aa__play span {
+	transform: scale(1.08);
+}
+
+.lnd-aa__play svg {
+	width: 1.2rem;
+	margin-left: 0.2rem;
+}
+
+.lnd-aa__chip {
+	display: none;
+	position: absolute;
+	left: 0.7rem;
+	bottom: 0.7rem;
+	padding: 0.25rem 0.7rem;
+	border-radius: 999px;
+	background: rgba(8, 12, 28, 0.7);
+	color: #fff;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.lnd-aa__chip i {
+	font-style: normal;
+	color: #4ade80;
+}
+
+.lnd-aa__video {
+	display: block;
+	width: 100%;
+	max-width: 21rem;
+	aspect-ratio: 9 / 16;
+	margin: 0 auto;
+	border-radius: 1rem;
+	background: #0f172a;
+	object-fit: contain;
 }
 
 .lnd-aa__txt {
-	padding: 1.2rem 1.4rem 1.4rem;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding: 0.2rem 0 0.2rem;
 }
 
 .lnd-aa__txt h3 {
-	margin: 0 0 0.35rem;
-	font-size: 1.25rem;
+	margin: 0 0 0.45rem;
+	font-size: 1.15rem;
 	line-height: 1.2;
 	font-weight: 700;
 	letter-spacing: -0.015em;
 }
 
 .lnd-aa__txt p {
-	margin: 0;
-	font-size: 1rem;
+	margin: 0 0 0.35rem;
+	font-size: 0.95rem;
+	line-height: 1.4;
 	color: var(--lnd-tx2);
 }
 
 .lnd-aa__txt p b {
 	color: var(--lnd-tx);
 	font-weight: 600;
+}
+
+/* «Ahora:» en verde, como la etiqueta del video. */
+.lnd-aa__txt p b.lnd-aa__ahora {
+	color: #15803d;
 }
 
 .lnd-etiqueta {
@@ -1981,8 +2046,22 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.lnd-aa__imgs {
-		height: 13rem;
+	.lnd-aa__item,
+	.lnd-aa__item--abierto {
+		flex-direction: column;
+	}
+
+	.lnd-aa__media {
+		width: 100%;
+	}
+
+	.lnd-aa__poster {
+		max-width: 20rem;
+		margin: 0 auto;
+	}
+
+	.lnd-aa__chip {
+		display: inline-block;
 	}
 
 	.lnd-robot-grilla {
@@ -2095,6 +2174,10 @@
 	}
 
 	.lnd-testis--mas {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.lnd-aa {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
