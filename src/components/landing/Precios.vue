@@ -15,7 +15,7 @@
 
       <!-- 1. Gestión -->
       <h3 class="lnd-h3-planes lnd-h3-planes--primero">Sistema de gestión</h3>
-      <span class="lnd-badge">{{ descuento_texto }}</span>
+      <span v-if="hay_descuento" class="lnd-badge">{{ descuento_texto }}</span>
 
       <ul ref="carril" class="lnd-planes" aria-label="Planes de gestión" @scroll.passive="al_desplazar">
         <li
@@ -27,7 +27,7 @@
           <p class="lnd-plan__nombre">{{ plan.nombre }}</p>
           <p class="lnd-plan__ops">{{ plan.limite }}</p>
           <p class="lnd-plan__monto">{{ formatear(plan.promocional) }}<span> /mes</span></p>
-          <p class="lnd-plan__promo">con el {{ descuento.porcentaje }} % de descuento de los primeros {{ descuento.meses }} meses</p>
+          <p v-if="hay_descuento" class="lnd-plan__promo">con el {{ descuento.porcentaje }} % de descuento de los primeros {{ descuento.meses }} meses</p>
           <ul>
             <li>{{ plan.usuarios }} {{ plan.usuarios === 1 ? 'usuario incluido' : 'usuarios incluidos' }}</li>
             <li>Sistema completo, sin módulos aparte</li>
@@ -141,6 +141,11 @@ export default {
   },
 
   computed: {
+    /** ¿Hay una promo de bienvenida vigente (porcentaje y meses mayores a cero)? Sin ella no se muestra ningún texto de descuento. @returns {boolean} */
+    hay_descuento() {
+      return this.descuento.porcentaje > 0 && this.descuento.meses > 0
+    },
+
     /** El rótulo del descuento (sale de la respuesta del admin, o de PROMO si se usa el respaldo). @returns {string} */
     descuento_texto() {
       if (this.descuento.porcentaje === 50 && this.descuento.meses === 3) {
@@ -212,7 +217,8 @@ export default {
       this.tienda = precios.tienda
       this.agentes = precios.agentes
       this.implementacion = precios.implementacion
-      this.descuento = precios.descuento.porcentaje > 0 && precios.descuento.meses > 0 ? precios.descuento : this.descuento
+      /* El descuento vigente es el que devuelve el admin, también si está apagado (porcentaje 0): no se vuelve a 50 %. */
+      this.descuento = precios.descuento
     },
 
     /** Corta el pedido y su temporizador (al desmontar). */

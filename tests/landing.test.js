@@ -310,3 +310,32 @@ test('Funciones: el stock no promete las sugerencias de reposición (requieren e
   assert.doesNotMatch(texto, /sugerencias/i)
   assert.ok(stock.puntos.some((p) => /Mínimo y máximo por sucursal/.test(p)))
 })
+
+test('Precios: si el admin apaga la promo (porcentaje 0) no queda ningún texto de descuento y el precio es el lleno', async () => {
+  const contrato = {
+    version: 2,
+    gestion: {
+      planes: [
+        { clave: 'inicial', nombre: 'Inicial', desde: 0, hasta: 200, usuarios: 1, abono: 55900, excedente: 760 },
+        { clave: 'intermedio', nombre: 'Intermedio', desde: 201, hasta: 600, usuarios: 2, abono: 85400, excedente: 570 },
+        { clave: 'empresa', nombre: 'Empresa', desde: 601, hasta: null, usuarios: 3, abono: 182700, excedente: null },
+      ],
+      usuario_extra: 19000,
+      descuento_bienvenida: { porcentaje: 0, meses: 3 },
+    },
+    tienda: { mensualidad: 24900 },
+    agentes: { paquetes: [{ clave: 'inicial', nombre: 'Inicial', mensualidad: 20100 }] },
+    implementaciones: { items: [{ clave: 'gestion', precio: 628400 }], tres_juntos: { descuento_porcentaje: 30, precio: 1319640 } },
+  }
+  const r = precios_desde_admin(contrato)
+  assert.deepEqual(r.planes.map((p) => p.promocional), [55900, 85400, 182700])
+  assert.equal(r.descuento.porcentaje, 0)
+  const fuente = await leer('src/components/landing/Precios.vue')
+  /* `aplicar` usa el descuento que devuelve el admin, sin volver a 50 %/3 meses. */
+  assert.match(fuente, /this\.descuento = precios\.descuento\s*\n/)
+  assert.doesNotMatch(fuente, /: this\.descuento\n/)
+  /* Las dos líneas de descuento sólo se muestran con descuento vigente. */
+  assert.match(fuente, /<p v-if="hay_descuento" class="lnd-plan__promo">/)
+  assert.match(fuente, /<span v-if="hay_descuento" class="lnd-badge">/)
+  assert.match(fuente, /hay_descuento\(\) \{/)
+})
