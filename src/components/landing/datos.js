@@ -42,30 +42,64 @@ export const PROMO = {
 export const NEGOCIOS_QUE_LO_USAN = 'Ferreterías, corralones y distribuidoras que ya lo usan'
 
 /**
- * La ficha de Google, tal como la muestra Google (copiado de `recorrido/SeccionResenas.vue`, donde está
- * explicado por qué la cantidad no se deriva de las tarjetas).
+ * La ficha de Google. Desde el 30/11/2026 (Lucas) la página muestra SÓLO las estrellas y el link a la ficha: ni la cantidad de
+ * reseñas ni el promedio en número (la ficha tiene pocas y prefiere no decirlo). Por eso acá queda únicamente el enlace.
  */
 export const GOOGLE = {
   perfil: 'https://maps.app.goo.gl/xQqz5B2BurGHxXyU7',
-  promedio: '5,0',
-  cantidad: 5,
 }
 
 /**
- * El video de «Miralo funcionando». 🔴 El pedido decía «video de 40 s»: no hay ninguno publicado de esa
- * duración. Se usa la pieza 04 de la campaña Imperio («atención al cliente»): es vertical, es la que más
- * se vio como anuncio desde el 11/11/2026 (así la landing continúa el anuncio) y termina en «Probá gratis
- * 7 días». Las otras piezas publicadas terminan en «Probá la demo». Se baja solo al tocar.
+ * Las reseñas de Google que corren en la cinta de clientes, TEXTUALES (copiadas de `recorrido/SeccionResenas.vue`, que a su
+ * vez las copió de la ficha real el 11/9/2026: con su ortografía, sus signos y sus emojis). 🔴 No se redactan ni se
+ * «mejoran», y no se inventa un negocio: `negocio` es lo que se muestra debajo de las estrellas. Innovate Materiales y Secure
+ * Point son el nombre del comercio tal como firman; Elkri ticon y Sergio Srebernich no dicen negocio, así que va el nombre
+ * de la persona como figura en Google.
  *
- * Es una copia LIVIANA del anuncio (`meta-imperio-04-9x16.mp4` pesa 48 MB a 1440×2560): 720×1280, 1,6
- * Mbps, 4,3 MB, faststart. Subida el 13/11/2026 con nombre nuevo (sha256 84db567f3b56a8c0…065e,
- * verificada byte a byte contra el dominio público, con rangos 206).
+ * @type {Array<{autor: string, negocio: string, estrellas: number, texto: string}>}
  */
-export const VIDEO_FUNCIONANDO = {
-  url: 'https://videos.comerciocity.store/landing-miralo-funcionando-i04-720p-v1.mp4',
-  segundos: 22,
-  titulo: 'Un cliente pregunta por WhatsApp y el agente le contesta con el stock del sistema',
-}
+export const RESENAS_GOOGLE = [
+  {
+    autor: 'Innovate Materiales',
+    negocio: 'Innovate Materiales',
+    estrellas: 5,
+    texto:
+      'Excelente el programa, súper completo y la atención de Lucas un 10! Enseñan súper ' +
+      'claro a usarlo, paciencia extra a los emprendedores que tenemos todo desordenado🤭, ' +
+      'incluso fueron adaptando muchas cosas que pedíamos específicas para nuestro rubro! ' +
+      'Todo personalizado, ya vamos 1 año y sigue igual la atención y el soporte cuando no ' +
+      'entendes algo! Realmente el negocio no habría progresado sin el orden que no dio ' +
+      'esto! Fue una decisión acertada😃',
+  },
+  {
+    autor: 'Elkri ticon',
+    negocio: 'Elkri ticon',
+    estrellas: 5,
+    texto:
+      'Lo estoy usando en mi local hace varios años, me ayudo mucho a ordenar un montón de ' +
+      'datos sueltos, llevo al día el stock, devoluciones, facturación, compras. ' +
+      'Aparte, Lucas(genio), siempre estuvo ayudándonos desde el principio hasta que le ' +
+      'agarramos la mano. Siempre sumando también nuevas herramientas que le hemos ' +
+      'solicitado, y respondiendo siempre en las complicaciones y dudas que han aparecido. ' +
+      'Aparte de varias herramientas más.',
+  },
+  {
+    autor: 'Sergio Srebernich',
+    negocio: 'Sergio Srebernich',
+    estrellas: 5,
+    texto:
+      'Excelente Sistema!! Me cambio la vida para mejor!! Ya que en esta bendita económica ' +
+      'variable que tenemos, @ComercioCity me lo soluciono! Muy recomendable.',
+  },
+  {
+    autor: 'Secure Point - Del Viso -',
+    negocio: 'Secure Point, Del Viso',
+    estrellas: 5,
+    texto:
+      'Muy buen sistema de gestión financiera, muy sencillo de entender y usar ! Lo ' +
+      'recomendamos!!',
+  },
+]
 
 /**
  * Las tres partes. Fuente: posicionamiento §1 (gestión, ARCA, cuentas corrientes, listas de
