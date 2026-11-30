@@ -68,6 +68,7 @@
 
     <landing-hero :cta_url="cta_url" :emitir_evento="emitir_evento" />
     <prueba-social :emitir_evento="emitir_evento" />
+    <funciones />
     <tres-partes />
     <antes-ahora />
     <seccion-robotito />
@@ -86,6 +87,7 @@ import './landing.css'
 import IconoWhatsapp from './IconoWhatsapp.vue'
 import LandingHero from './LandingHero.vue'
 import PruebaSocial from './PruebaSocial.vue'
+import Funciones from './Funciones.vue'
 import TresPartes from './TresPartes.vue'
 import AntesAhora from './AntesAhora.vue'
 import SeccionRobotito from './SeccionRobotito.vue'
@@ -119,6 +121,7 @@ export default {
     IconoWhatsapp,
     LandingHero,
     PruebaSocial,
+    Funciones,
     TresPartes,
     AntesAhora,
     SeccionRobotito,

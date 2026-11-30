@@ -131,6 +131,76 @@ export const PARTES = [
 ]
 
 /**
+ * Las funciones de la sección «Lo que usás todos los días» (misión `landing-gestion-ordenada`, 30/11/2026). Son CINCO por
+ * ahora (la recomendación del Coordinador; Lucas elige entre 15 propuestas y las cambia acá, sin tocar el componente: se
+ * reemplaza la entrada y se mantiene la `clave`, que además elige el ícono en `Funciones.vue`).
+ *
+ * 🔴 Cada viñeta está respaldada por el manual del sistema (`manual_sistema/`), no es redacción libre:
+ *   - arca → vender/facturacion.md (se factura al guardar la venta; A, B y C según el cliente; notas de crédito; si ARCA
+ *     rechaza, la venta queda guardada y se reintenta desde «problemas al facturar»).
+ *   - stock → listado/stock-y-depositos.md y alertas/alertas.md (movimientos entre depósitos con «Mover stock»; mínimo y
+ *     máximo por sucursal con sugerencias de movimiento; alerta de artículos bajo el mínimo).
+ *   - precios_proveedor → general/importacion-con-ia.md y listado/precios.md (importación del Excel con el cálculo del precio
+ *     de venta; margen de ganancia; varias listas de precios; historial de cambios por lista).
+ *   - cuentas_corrientes → vender/cuenta-corriente-y-cobros.md y compras/cuenta-corriente-de-proveedores.md (pago de varias
+ *     compras juntas con un solo recibo; los recordatorios de cobro por WhatsApp REQUIEREN el paquete Agentes de IA).
+ *   - reportes → reportes/los-reportes.md (Estado de Resultados, Gráficos de ingresos, gastos y sucursales, Tesorería).
+ * Nada de Mercado Libre (no se habilita a clientes nuevos). Si una viñeta deja de ser cierta, se saca.
+ */
+export const FUNCIONES = [
+  {
+    clave: 'arca',
+    titulo: 'Facturación electrónica con ARCA',
+    texto: 'Al guardar la venta sale la factura, sin entrar a la web de ARCA.',
+    puntos: [
+      'Factura A, B o C según el cliente que tengas cargado',
+      'Notas de crédito desde el mismo sistema',
+      'Si ARCA rechaza un comprobante, la venta no se pierde: queda para reintentar',
+    ],
+  },
+  {
+    clave: 'stock',
+    titulo: 'Stock por sucursal y depósito',
+    texto: 'Sabés cuánto hay en cada lugar y movés la mercadería entre ellos.',
+    puntos: [
+      'Traslados de stock entre depósitos y sucursales',
+      'Mínimo y máximo por sucursal, con sugerencias de reposición',
+      'Aviso de los artículos que quedaron bajo el mínimo',
+    ],
+  },
+  {
+    clave: 'precios_proveedor',
+    titulo: 'Precios al día con las listas de tus proveedores',
+    texto: 'Importás el Excel de tu proveedor y se actualizan costos y precios de venta.',
+    puntos: [
+      'Tu margen aplicado sobre el costo de cada artículo',
+      'Varias listas de precios, por ejemplo mayorista y minorista',
+      'Historial de cambios de precio por lista',
+    ],
+  },
+  {
+    clave: 'cuentas_corrientes',
+    titulo: 'Cuentas corrientes de clientes y proveedores',
+    texto: 'Saldos al día de lo que te deben y de lo que debés.',
+    puntos: [
+      'Pagos parciales, y varias compras juntas con un solo recibo',
+      'Pantalla de ventas sin cobrar, filtrada por antigüedad',
+      'Recordatorios de cobro por WhatsApp, con el paquete de Agentes de IA',
+    ],
+  },
+  {
+    clave: 'reportes',
+    titulo: 'Reportes de ganancia',
+    texto: 'Sabés a dónde va cada peso: ventas, costos, gastos y resultado.',
+    puntos: [
+      'Estado de Resultados del período',
+      'Gráficos de ingresos, gastos y ventas por sucursal',
+      'Tesorería: el estado de cada una de tus cajas',
+    ],
+  },
+]
+
+/**
  * El antes y el ahora. Las imágenes son cuadros de los reels de Lucas aprobados el 23/10/2026: el
  * «antes» en blanco y negro y el «ahora» con la conversación real con el asistente (datos de la demo).
  * Los textos describen exactamente lo que muestra cada conversación.

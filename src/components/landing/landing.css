@@ -943,6 +943,75 @@
 	color: var(--lnd-tx2);
 }
 
+/* ---------- Funciones ---------- */
+
+.lnd-funciones {
+	display: grid;
+	gap: 1rem;
+	margin: 2.8rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lnd-funcion {
+	padding: 1.6rem;
+	border-radius: var(--lnd-radio);
+	background: #fff;
+	border: 1px solid var(--lnd-borde);
+	box-shadow: var(--lnd-sombra);
+}
+
+.lnd-funcion__icono {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 0.95rem;
+	background: rgba(11, 132, 248, 0.1);
+	color: #0a62c0;
+}
+
+.lnd-funcion__icono svg {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.lnd-funcion h3 {
+	margin: 1rem 0 0.35rem;
+	font-size: 1.25rem;
+	line-height: 1.2;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+
+.lnd-funcion > p {
+	margin: 0;
+	color: var(--lnd-tx2);
+}
+
+.lnd-funcion__puntos {
+	margin: 1rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lnd-funcion__puntos li {
+	position: relative;
+	padding: 0.3rem 0 0.3rem 1.55rem;
+	font-size: 0.95rem;
+	line-height: 1.4;
+}
+
+.lnd-funcion__puntos li::before {
+	content: '✓';
+	position: absolute;
+	left: 0;
+	top: 0.3rem;
+	font-weight: 700;
+	color: var(--lnd-verde);
+}
+
 /* ---------- Tres partes ---------- */
 
 .lnd-partes {
@@ -1900,6 +1969,10 @@
 		height: 9.5rem;
 	}
 
+	.lnd-funciones {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
 	.lnd-aa,
 	.lnd-testis--mas {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1995,6 +2068,19 @@
 
 	.lnd-encabezado {
 		padding: 0.9rem 2.5rem;
+	}
+
+	/* 3 + 2: seis columnas, las tres primeras de a dos y las dos últimas de a tres. */
+	.lnd-funciones {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.lnd-funcion {
+		grid-column: span 2;
+	}
+
+	.lnd-funcion:nth-child(n + 4) {
+		grid-column: span 3;
 	}
 
 	.lnd-partes {
