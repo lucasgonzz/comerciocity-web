@@ -2,7 +2,7 @@
   <!-- El bloque de la propuesta B («Lo que cambia en tu día»): cuatro casos con los cuadros reales de los reels de
        Lucas, el «antes» en blanco y negro y el «ahora» con la conversación con el asistente. Continúa la historia
        de los anuncios. -->
-  <section class="lnd-seccion" data-seccion="antes_ahora">
+  <section class="lnd-seccion lnd-seccion--alt" data-seccion="antes_ahora">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Lo que cambia en tu día</p>
       <h2 class="lnd-h2">Antes y ahora</h2>

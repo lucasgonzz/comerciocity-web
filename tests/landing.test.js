@@ -53,18 +53,25 @@ test('el video corto es un objeto publicado de R2 y se baja solo al tocarlo', as
   assert.match(fuente, /preload="none"/)
 })
 
-test('los botones emiten los mismos eventos que traduce el píxel, con la sección', async () => {
-  const botones = await leer('src/components/landing/BotonesPrueba.vue')
-  assert.match(botones, /emitir_evento\('prueba_cta_tocado', \{ desde: this\.desde \}\)/)
-  assert.match(botones, /emitir_evento\('cta_demo_tocado', \{ desde: this\.desde \}\)/)
-  assert.match(botones, /to="\/prueba"/)
+test('el único botón de la landing es el de WhatsApp: emite el evento que traduce el píxel, con la sección', async () => {
+  const boton = await leer('src/components/landing/BotonWhatsapp.vue')
+  assert.match(boton, /emitir_evento\('cta_demo_tocado', \{ desde: this\.desde \}\)/)
+  assert.doesNotMatch(boton, /prueba_cta_tocado|\/prueba/, 'sin botón de prueba (Lucas, 29/11/2026)')
   const barra = await leer('src/components/landing/BarraFija.vue')
-  assert.match(barra, /prueba_cta_tocado', \{ desde: 'barra_fija' \}/)
   assert.match(barra, /cta_demo_tocado', \{ desde: 'barra_fija' \}/)
   const precios = await leer('src/components/landing/Precios.vue')
-  assert.match(precios, /<botones-prueba\s+desde="precio"/, 'el precio ofrece la prueba y el WhatsApp, como antes')
+  assert.match(precios, /<boton-whatsapp\s+desde="precio"/)
   const cierre = await leer('src/components/landing/Cierre.vue')
+  assert.match(cierre, /<boton-whatsapp\s+desde="cierre"/)
   assert.match(cierre, /cta_demo_tocado', \{ desde: 'pie' \}/)
+})
+
+test('ningún componente montado de la landing lleva a /prueba ni emite el evento de la prueba', async () => {
+  const archivos = ['Landing', 'LandingHero', 'PruebaSocial', 'TresPartes', 'AntesAhora', 'SeccionRobotito', 'Testimonios', 'Precios', 'ComoArrancas', 'Preguntas', 'Cierre', 'BarraFija', 'BotonWhatsapp']
+  for (const archivo of archivos) {
+    const fuente = await leer('src/components/landing/' + archivo + '.vue')
+    assert.doesNotMatch(fuente, /to="\/prueba"|href="\/prueba"|prueba_cta_tocado/, archivo)
+  }
 })
 
 test('cada sección se reporta con su id, y se conservan los de precio, testimonios y cierre', async () => {

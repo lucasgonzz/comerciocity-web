@@ -1,7 +1,7 @@
 <template>
   <!-- «Un sistema, tres partes», con nombre propio y en grilla como hacen Fudo y Flexxus (informe del 13/11/2026,
        §2.3 punto 4). Cada tarjeta lleva un dibujo chico de lo que hace, no una pantalla de manifiesto. -->
-  <section class="lnd-seccion lnd-seccion--oscura" data-seccion="tres_partes">
+  <section class="lnd-seccion" data-seccion="tres_partes">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Un sistema, tres partes</p>
       <h2 class="lnd-h2">Todo conectado. Lo cargás una vez.</h2>

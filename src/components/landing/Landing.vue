@@ -1,9 +1,10 @@
 <template>
   <!-- La landing de comerciocity.com desde el 13/11/2026 (misión `landing-nueva`): la propuesta A del informe
        `20261113-landing-redes-y-campana` («qué es, cuánto sale, probalo») con el bloque antes/ahora de la B, la frase
-       1 y el estilo «contraste», tal como los aprobó Lucas sobre la maqueta. El orden:
+       1 y el estilo «contraste» de la maqueta. El 29/11/2026 Lucas pidió volver al estilo claro y aireado de la versión anterior
+       (ver landing.css). El orden:
 
-          1. Barra de la promo + encabezado + hero (qué es, para quién, las tres partes, botones, precio).
+          1. Barra de la promo + encabezado + hero (qué es, para quién, las tres partes, botón de WhatsApp, precio).
           2. Logos, la ficha de Google y el video corto del sistema funcionando.
           3. Un sistema, tres partes.
           4. Antes y ahora (cuatro casos).
@@ -13,14 +14,14 @@
           8. Cómo arrancás.
           9. Preguntas frecuentes.
          10. Cierre y pie.
-         Y la barra fija de abajo desde que los botones del hero salen de la pantalla.
+         Y la barra fija de abajo (un solo botón: WhatsApp) desde que el botón del hero sale de la pantalla.
 
        Reemplaza al recorrido anterior (`recorrido/Recorrido.vue`), que sigue en el repo sin montar: volver a la página
        anterior es cambiar el componente en `views/Home.vue`.
 
        La medición es la misma: cada sección vista manda `scroll_bloque_visible` con su id (el píxel lo traduce a
-       `ViewContent`), con el mismo criterio de «vista» que tenía Recorrido.vue; los botones emiten
-       `prueba_cta_tocado` y `cta_demo_tocado`. -->
+       `ViewContent`), con el mismo criterio de «vista» que tenía Recorrido.vue; el botón de WhatsApp emite
+       `cta_demo_tocado` (desde el 29/11/2026 no hay botón de la prueba: el único camino es escribir por WhatsApp). -->
   <div ref="raiz" class="lnd">
     <p class="lnd-promo">
       <span class="lnd-promo__corto"><b>{{ promo.descuento_corto }}</b> · {{ promo.prueba }}</span>
@@ -55,7 +56,7 @@
     <preguntas :emitir_evento="emitir_evento" />
     <cierre :cta_url="cta_url" :emitir_evento="emitir_evento" />
 
-    <barra-fija :cta_url="cta_url" :visible="barra_visible" :emitir_evento="emitir_evento" />
+    <barra-fija :cta_url="cta_url" :visible="barra_visible && !cierre_visible" :emitir_evento="emitir_evento" />
   </div>
 </template>
 
@@ -74,7 +75,7 @@ import Preguntas from './Preguntas.vue'
 import Cierre from './Cierre.vue'
 import BarraFija from './BarraFija.vue'
 import { PROMO } from './datos'
-import logotipo from '../../assets/landing/logotipo-claro.webp'
+import logotipo from '../../assets/marca/logotipo-comerciocity-oscuro.png'
 
 /** Escalones del observador de secciones (ver `seccion_vista`): los mismos que Recorrido.vue. */
 const UMBRALES = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 1]
@@ -110,14 +111,18 @@ export default {
       logotipo,
       /** La barra fija se muestra cuando los botones del hero ya no están a la vista. */
       barra_visible: false,
+      /** El cierre ya tiene su propio botón: mientras se ve, la barra flotante se esconde (sería el mismo botón dos veces). */
+      cierre_visible: false,
       observador_secciones: null,
       observador_hero: null,
+      observador_cierre: null,
     }
   },
 
   mounted() {
     this.observar_secciones()
     this.observar_botones_del_hero()
+    this.observar_cierre()
   },
 
   beforeUnmount() {
@@ -129,9 +134,33 @@ export default {
       this.observador_hero.disconnect()
       this.observador_hero = null
     }
+    if (this.observador_cierre) {
+      this.observador_cierre.disconnect()
+      this.observador_cierre = null
+    }
   },
 
   methods: {
+    /**
+     * Marca `cierre_visible` mientras el botón del cierre (o el pie, que viene justo después) está en pantalla.
+     *
+     * @returns {void}
+     */
+    observar_cierre() {
+      const raiz = this.$refs.raiz
+      const cierre = raiz && raiz.querySelector('.lnd-cierre__acciones')
+      if (!cierre || typeof IntersectionObserver === 'undefined') {
+        return
+      }
+      const self = this
+      self.observador_cierre = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+          self.cierre_visible = entrada.isIntersecting
+        })
+      })
+      self.observador_cierre.observe(cierre)
+    },
+
     /**
      * Reporta qué secciones vio el visitante, una vez por sección (`scroll_bloque_visible` → `ViewContent`). Las
      * secciones se marcan con `data-seccion="<id>"` en su raíz.
