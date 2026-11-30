@@ -1,24 +1,27 @@
 <template>
-  <!-- Tres testimonios a la vista y el resto detrás de «Ver más». Los videos, las miniaturas y los títulos salen de
+  <!-- Cuatro testimonios a la vista y el resto detrás de «Ver más». Es el destino del link «Casos de éxito». Los videos, las miniaturas y los títulos salen de
        `recorrido/testimonios.js` (la fuente de siempre): el titular de cada tarjeta es el título del clip, que es lo
        que la persona dice en el video. Cada video se baja recién al tocarlo, y uno solo suena a la vez. -->
-  <section class="lnd-seccion lnd-seccion--alt" data-seccion="testimonios">
+  <section id="casos-de-exito" class="lnd-seccion lnd-seccion--alt" data-seccion="testimonios">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Lo cuentan ellos</p>
       <h2 class="lnd-h2">Negocios como el tuyo</h2>
 
-      <ul class="lnd-testis">
+      <!-- Los cuatro destacados. La tarjeta cerrada se ve IGUAL que la abierta: la portada (el cuadro de la persona
+           hablando) ocupa el ancho de la tarjeta en 9:16, con el botón de play al centro; al tocar, el video ocupa ese mismo
+           lugar y usa la portada como póster. Abajo, el título del clip y quién lo dice. -->
+      <ul class="lnd-casos">
         <li
           v-for="item in destacados"
           :key="item.clip.id"
-          class="lnd-testi"
-          :class="{ 'lnd-testi--abierto': reproduciendo === item.clip.id }"
+          class="lnd-caso"
+          :class="{ 'lnd-caso--abierto': reproduciendo === item.clip.id }"
         >
           <video
             v-if="reproduciendo === item.clip.id"
-            class="lnd-testi__video"
+            class="lnd-caso__video"
             :src="item.clip.url + '#t=0.001'"
-            :poster="item.clip.poster"
+            :poster="item.portada"
             :aria-label="'Testimonio de ' + item.persona + ': ' + item.clip.titulo"
             controls
             autoplay
@@ -29,13 +32,16 @@
           <button
             v-else
             type="button"
-            class="lnd-testi__mini"
+            class="lnd-testi__portada"
             :aria-label="'Reproducir el testimonio de ' + item.persona + ', de ' + item.negocio"
             @click="reproducir(item.clip.id)"
           >
-            <img :src="item.clip.poster" alt="" width="540" height="960" loading="lazy" decoding="async" />
+            <img :src="item.portada" alt="" width="540" height="960" loading="lazy" decoding="async" />
+            <span class="lnd-video__play" aria-hidden="true">
+              <span><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z" fill="#0b84f8" /></svg></span>
+            </span>
           </button>
-          <div>
+          <div class="lnd-caso__texto">
             <p class="lnd-testi__titulo">{{ item.clip.titulo }}</p>
             <p class="lnd-testi__quien">{{ item.persona }} · {{ item.negocio }}, {{ item.rubro_corto }}</p>
           </div>
@@ -101,6 +107,9 @@ import { testimonios, duracion } from '../recorrido/testimonios'
 import { pausar_otros } from '../../videos/reproduccion'
 import { TESTIMONIOS_DESTACADOS } from './datos'
 
+/** Las portadas nuevas, por glob: si falta alguna, `portada_de` cae en la miniatura de siempre. */
+const PORTADAS = import.meta.glob('../../assets/testimonios/portada-*.webp', { eager: true, import: 'default' })
+
 /**
  * El rubro, corto, para la línea de quién lo dice («ferretería en Matheu»). Sale del `rubro` de testimonios.js
  * con la primera letra en minúscula.
@@ -111,6 +120,21 @@ import { TESTIMONIOS_DESTACADOS } from './datos'
 function rubro_corto(rubro) {
   const texto = String(rubro || '')
   return texto.charAt(0).toLowerCase() + texto.slice(1)
+}
+
+/**
+ * La portada de un clip destacado: el cuadro de la persona hablando (`portada-<negocio>-<nn>.webp`), que se deduce del id del
+ * clip (`test-ferretotal-03-antes-10-minutos...` → `ferretotal-03`). Por literal, para que Vite emita el asset en el build.
+ * Si un clip no tiene portada propia, usa su miniatura de siempre.
+ *
+ * @param {string} id_clip Id del clip (`recorrido/testimonios.js`).
+ * @returns {string} URL de la imagen.
+ */
+function portada_de(id_clip) {
+  const partes = /^test-(.+?-\d\d)-/.exec(id_clip)
+  const nombre = partes ? partes[1] : ''
+  const encontrada = PORTADAS[`../../assets/testimonios/portada-${nombre}.webp`]
+  return encontrada || new URL(`../../assets/testimonios/${id_clip}.webp`, import.meta.url).href
 }
 
 export default {
@@ -131,7 +155,7 @@ export default {
   },
 
   computed: {
-    /** Los tres negocios a la vista, cada uno con su clip destacado. @returns {Array} */
+    /** Los cuatro negocios a la vista, cada uno con su clip destacado y su portada. @returns {Array} */
     destacados() {
       const lista = []
       TESTIMONIOS_DESTACADOS.forEach(function (id) {
@@ -144,6 +168,7 @@ export default {
           return
         }
         lista.push({
+          portada: portada_de(clip.id),
           negocio: negocio.negocio,
           persona: negocio.persona,
           rubro_corto: rubro_corto(negocio.rubro),

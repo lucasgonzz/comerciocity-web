@@ -247,11 +247,12 @@ export const ANTES_AHORA = [
 ]
 
 /**
- * Los testimonios que se ven de entrada (los mismos tres de la maqueta). Los ids son los de
- * `recorrido/testimonios.js`, que sigue siendo la fuente de los videos y las miniaturas: el titular es
- * el título de ese clip, no una cita redactada por nosotros.
+ * Los testimonios que se ven de entrada (desde el 30/11/2026, cuatro: Ferretotal, Fénix, San Blas y San Cayetano, con el
+ * mejor video de este último). Los ids son los de `recorrido/testimonios.js`, que sigue siendo la fuente de los videos y las
+ * miniaturas: el titular es el título de ese clip, no una cita redactada por nosotros. La portada de cada uno es el cuadro de
+ * la persona hablando, en `src/assets/testimonios/portada-<negocio>-<nn>.webp`.
  */
-export const TESTIMONIOS_DESTACADOS = ['ferretotal', 'fenix', 'san-blas']
+export const TESTIMONIOS_DESTACADOS = ['ferretotal', 'fenix', 'san-blas', 'san-cayetano']
 
 /** Cómo arrancás. Fuente: el guion de bienvenida de la prueba (`analitica/prueba.js`) y el posicionamiento. */
 export const PASOS = [

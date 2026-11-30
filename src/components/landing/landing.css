@@ -328,6 +328,12 @@
 	height: 1.15rem;
 }
 
+/* En tablet sólo el ícono (la fila no alcanza para el texto); desde 960 px, con el texto. */
+.lnd-encabezado__wa span {
+	display: none;
+	white-space: nowrap;
+}
+
 /* ---------- Hero ---------- */
 
 .lnd-hero {
@@ -1937,6 +1943,100 @@
 	list-style: none;
 }
 
+/* Los cuatro destacados: la portada (el cuadro de la persona hablando) en 9:16 a todo el ancho de la tarjeta; abierta, el video
+   ocupa el mismo lugar. En el teléfono, un carrusel con imán (scroll-snap); 2 columnas en tablet; 4 en escritorio ancho. */
+.lnd-casos {
+	display: flex;
+	gap: 1rem;
+	margin: 2.8rem -1.25rem 0;
+	padding: 0.4rem 1.25rem 1.2rem;
+	list-style: none;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scroll-padding: 0 1.25rem;
+	scrollbar-width: none;
+}
+
+.lnd-casos::-webkit-scrollbar {
+	display: none;
+}
+
+.lnd-caso {
+	flex: 0 0 74%;
+	max-width: 21rem;
+	scroll-snap-align: center;
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding: 0.7rem 0.7rem 1.1rem;
+	border-radius: var(--lnd-radio);
+	background: #fff;
+	border: 1px solid var(--lnd-borde);
+	box-shadow: var(--lnd-sombra);
+}
+
+.lnd-testi__portada {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 9 / 16;
+	padding: 0;
+	border: 0;
+	border-radius: 1.1rem;
+	overflow: hidden;
+	background: #0f172a;
+}
+
+/* El botón de play (círculo blanco) centrado sobre la portada. */
+.lnd-video__play {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(180deg, transparent 60%, rgba(8, 12, 28, 0.25));
+}
+
+.lnd-video__play span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 4.2rem;
+	height: 4.2rem;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.94);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+	transition: transform 160ms ease;
+}
+
+.lnd-video__play svg {
+	width: 1.7rem;
+	margin-left: 0.3rem;
+}
+
+.lnd-testi__portada img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.lnd-testi__portada:hover .lnd-video__play span {
+	transform: scale(1.06);
+}
+
+.lnd-caso__video {
+	display: block;
+	width: 100%;
+	aspect-ratio: 9 / 16;
+	border-radius: 1.1rem;
+	background: #0f172a;
+	object-fit: contain;
+}
+
+.lnd-caso__texto {
+	padding: 0 0.5rem;
+}
+
 .lnd-testi {
 	display: flex;
 	gap: 1rem;
@@ -2542,6 +2642,19 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
+	.lnd-casos {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		margin: 2.8rem 0 0;
+		padding: 0 0 0.5rem;
+		overflow: visible;
+	}
+
+	.lnd-caso {
+		flex: none;
+		max-width: none;
+	}
+
 	.lnd-aa,
 	.lnd-testis--mas {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2653,6 +2766,10 @@
 		padding: 0.9rem 2.5rem;
 	}
 
+	.lnd-encabezado__wa span {
+		display: inline;
+	}
+
 	/* 3 + 2: seis columnas, las tres primeras de a dos y las dos últimas de a tres. */
 	.lnd-funciones {
 		grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2678,7 +2795,8 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 
-	.lnd-aa {
+	.lnd-aa,
+	.lnd-casos {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 

@@ -55,6 +55,7 @@
         </nav>
         <a
           class="lnd-encabezado__wa"
+          aria-label="¿Dudas? Escribinos por WhatsApp"
           :href="cta_url"
           target="_blank"
           rel="noopener noreferrer"
