@@ -2,7 +2,7 @@
   <!-- Pantalla 2 (misión `landing-gestion-ordenada`, 30/11/2026): UNA sola fila que se desplaza sola, de derecha a
        izquierda, con los logos de los clientes (todos los de la pared) intercalados con las reseñas de Google (estrellas,
        texto y el nombre del negocio). Arriba, el rótulo y el sello «★★★★★ en Google» con el enlace a la ficha: sin la
-       cantidad de reseñas ni el promedio en número (pedido de Lucas). El video «Miralo funcionando» ya no está acá.
+       cantidad de reseñas ni el promedio en número (pedido de Lucas). El video corto del sistema ya no está acá.
 
        La cinta es la lista duplicada (la segunda copia va `aria-hidden`) y se mueve con `translateX(-50%)`: al terminar la
        primera mitad, la segunda ocupa su lugar y el bucle no da saltos. Se frena al pasar el mouse o al enfocar un enlace.
