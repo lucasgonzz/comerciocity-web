@@ -1,5 +1,5 @@
 <template>
-  <!-- Pantalla 1: qué es, para quién, las tres partes, los dos botones, sin tarjeta y cuánto sale. Es lo que la
+  <!-- Pantalla 1: qué es, para quién, las tres partes, el botón de WhatsApp, sin tarjeta y cuánto sale. Es lo que la
        competencia contesta en la primera pantalla del celular y la página anterior no (informe del 13/11/2026, §2.3
        y §3). Frase aprobada por Lucas: la 1. -->
   <section class="lnd-hero" data-seccion="hero">
@@ -16,10 +16,10 @@
           Facturás y controlás el stock. La tienda online se actualiza sola. Y un agente de IA atiende a tus clientes y
           te carga el trabajo.
         </p>
-        <!-- Se observa desde Landing.vue: mientras estos botones están a la vista, la barra fija de abajo no se
+        <!-- Se observa desde Landing.vue: mientras este botón está a la vista, la barra fija de abajo no se
              muestra (serían los mismos dos botones dos veces en la misma pantalla). -->
         <div class="lnd-hero__acciones">
-          <botones-prueba desde="hero" :cta_url="cta_url" :emitir_evento="emitir_evento" />
+          <boton-whatsapp desde="hero" :cta_url="cta_url" :emitir_evento="emitir_evento" />
         </div>
         <ul class="lnd-checks">
           <li>Sin tarjeta</li>
@@ -58,7 +58,7 @@
 </template>
 
 <script>
-import BotonesPrueba from './BotonesPrueba.vue'
+import BotonWhatsapp from './BotonWhatsapp.vue'
 import { PARTES, PLANES, PROMO, formatear_pesos } from './datos'
 import foto_lucas from '../../assets/landing/ahora-lucas.webp'
 import chat_factura from '../../assets/landing/chat-factura.webp'
@@ -66,7 +66,7 @@ import chat_factura from '../../assets/landing/chat-factura.webp'
 export default {
   name: 'LandingHero',
 
-  components: { BotonesPrueba },
+  components: { BotonWhatsapp },
 
   props: {
     cta_url: { type: String, required: true },

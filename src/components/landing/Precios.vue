@@ -4,7 +4,7 @@
        (Inicial, Intermedio y Empresa, con las cifras de siempre, datos.js). En el teléfono, las mensualidades van en
        carrusel horizontal con puntos; desde 768 px, grilla. La cifra grande de cada mensualidad es la del descuento de
        los primeros 3 meses, y se dice así al lado del monto. -->
-  <section class="lnd-seccion lnd-seccion--alt" data-seccion="precio">
+  <section class="lnd-seccion" data-seccion="precio">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Lo que cuesta</p>
       <h2 class="lnd-h2">Qué es gratis, qué es opcional y qué se paga por mes</h2>
@@ -67,9 +67,9 @@
       </p>
 
       <div class="lnd-precios__accion">
-        <botones-prueba
+        <boton-whatsapp
           desde="precio"
-          texto_whatsapp="¿Dudas con el plan? Escribinos"
+          texto="Consultá tu plan por WhatsApp"
           :cta_url="cta_url"
           :emitir_evento="emitir_evento"
         />
@@ -79,13 +79,13 @@
 </template>
 
 <script>
-import BotonesPrueba from './BotonesPrueba.vue'
+import BotonWhatsapp from './BotonWhatsapp.vue'
 import { PLANES, PROMO, USUARIO_EXTRA, IMPLEMENTACION, formatear_pesos } from './datos'
 
 export default {
   name: 'Precios',
 
-  components: { BotonesPrueba },
+  components: { BotonWhatsapp },
 
   props: {
     /** El WhatsApp: el bloque de precio de la página anterior también lo ofrecía (`CtaWhatsApp` con `precio`). */

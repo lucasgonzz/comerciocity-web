@@ -4,7 +4,7 @@
        Soporte cómo se hace algo y, si la persona acepta el recorrido, Robotito la guía paso a paso sobre su propia
        pantalla. La «pantallita» de abajo dibuja uno de los recorridos reales del catálogo: buscar un artículo en
        Vender por nombre o por código. -->
-  <section class="lnd-seccion lnd-seccion--alt" data-seccion="robotito">
+  <section class="lnd-seccion lnd-seccion--oscura" data-seccion="robotito">
     <div class="lnd-contenedor lnd-robot-grilla">
       <div>
         <p class="lnd-eyebrow">Nunca te quedás trabado</p>

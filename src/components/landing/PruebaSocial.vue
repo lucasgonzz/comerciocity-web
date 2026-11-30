@@ -1,7 +1,7 @@
 <template>
   <!-- Pantalla 2: quién lo usa (logos reales de la pared de clientes), la ficha de Google y el video corto del
        sistema funcionando. El video NO se baja hasta que se toca: el póster es un webp de 16 KB. -->
-  <section class="lnd-seccion" data-seccion="clientes">
+  <section class="lnd-seccion lnd-seccion--alt" data-seccion="clientes">
     <div class="lnd-contenedor lnd-social">
       <div>
         <h2 class="lnd-eyebrow">{{ negocios }}</h2>

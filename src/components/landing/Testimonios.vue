@@ -2,7 +2,7 @@
   <!-- Tres testimonios a la vista y el resto detrás de «Ver más». Los videos, las miniaturas y los títulos salen de
        `recorrido/testimonios.js` (la fuente de siempre): el titular de cada tarjeta es el título del clip, que es lo
        que la persona dice en el video. Cada video se baja recién al tocarlo, y uno solo suena a la vez. -->
-  <section class="lnd-seccion" data-seccion="testimonios">
+  <section class="lnd-seccion lnd-seccion--alt" data-seccion="testimonios">
     <div class="lnd-contenedor">
       <p class="lnd-eyebrow">Lo cuentan ellos</p>
       <h2 class="lnd-h2">Negocios como el tuyo</h2>

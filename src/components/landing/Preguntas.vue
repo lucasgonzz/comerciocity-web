@@ -2,9 +2,9 @@
   <!-- Preguntas frecuentes. <details> nativo: se abre con el teclado y con el lector de pantalla sin código propio.
        Las respuestas están en datos.js, con su fuente. La de «¿Quiénes están detrás?» trae el video de la historia
        (pieza 02 de la serie pizarra, la que ya publicaba la página anterior), que se baja recién al tocarlo. -->
-  <section class="lnd-seccion lnd-seccion--alt" data-seccion="preguntas">
+  <section class="lnd-seccion" data-seccion="preguntas">
     <div class="lnd-contenedor">
-      <h2 class="lnd-eyebrow">Preguntas frecuentes</h2>
+      <h2 class="lnd-h2">Preguntas frecuentes</h2>
       <div class="lnd-faq">
         <details v-for="item in preguntas" :key="item.clave" @toggle="al_abrir(item, $event)">
           <summary>{{ item.pregunta }}</summary>

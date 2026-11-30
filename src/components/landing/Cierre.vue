@@ -7,9 +7,9 @@
       <h2 class="lnd-h2">Probalo 7 días con tu negocio</h2>
       <p class="lnd-sub">Si no te sirve, no pagás nada.</p>
       <div class="lnd-cierre__acciones">
-        <botones-prueba
+        <boton-whatsapp
           desde="cierre"
-          texto_whatsapp="Tengo una duda"
+          texto="Escribinos por WhatsApp"
           :cta_url="cta_url"
           :emitir_evento="emitir_evento"
         />
@@ -26,12 +26,12 @@
 </template>
 
 <script>
-import BotonesPrueba from './BotonesPrueba.vue'
+import BotonWhatsapp from './BotonWhatsapp.vue'
 
 export default {
   name: 'Cierre',
 
-  components: { BotonesPrueba },
+  components: { BotonWhatsapp },
 
   props: {
     cta_url: { type: String, required: true },
