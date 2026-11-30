@@ -139,7 +139,7 @@ export const PARTES = [
  *   - arca → vender/facturacion.md (se factura al guardar la venta; A, B y C según el cliente; notas de crédito; si ARCA
  *     rechaza, la venta queda guardada y se reintenta desde «problemas al facturar»).
  *   - stock → listado/stock-y-depositos.md y alertas/alertas.md (movimientos entre depósitos con «Mover stock»; mínimo y
- *     máximo por sucursal con sugerencias de movimiento; alerta de artículos bajo el mínimo).
+ *     máximo por sucursal; alerta de artículos bajo el mínimo).
  *   - precios_proveedor → general/importacion-con-ia.md y listado/precios.md (importación del Excel con el cálculo del precio
  *     de venta; margen de ganancia; varias listas de precios; historial de cambios por lista).
  *   - cuentas_corrientes → vender/cuenta-corriente-y-cobros.md y compras/cuenta-corriente-de-proveedores.md (pago de varias
@@ -164,7 +164,7 @@ export const FUNCIONES = [
     texto: 'Sabés cuánto hay en cada lugar y movés la mercadería entre ellos.',
     puntos: [
       'Traslados de stock entre depósitos y sucursales',
-      'Mínimo y máximo por sucursal, con sugerencias de reposición',
+      'Mínimo y máximo por sucursal',
       'Aviso de los artículos que quedaron bajo el mínimo',
     ],
   },

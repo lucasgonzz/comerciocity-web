@@ -303,3 +303,10 @@ test('CA10: la sección Funciones sale de FUNCIONES, con cinco funciones respald
   assert.match(fuente, /data-seccion="funciones"/)
   assert.match(fuente, /id="funciones"/)
 })
+
+test('Funciones: el stock no promete las sugerencias de reposición (requieren el paquete Agentes de IA)', () => {
+  const stock = FUNCIONES.find((f) => f.clave === 'stock')
+  const texto = JSON.stringify(stock)
+  assert.doesNotMatch(texto, /sugerencias/i)
+  assert.ok(stock.puntos.some((p) => /Mínimo y máximo por sucursal/.test(p)))
+})
