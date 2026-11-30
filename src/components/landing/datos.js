@@ -272,7 +272,7 @@ export const PREGUNTAS = [
   {
     clave: 'cargar',
     pregunta: '¿Tengo que cargar todo yo?',
-    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor y listo: el sistema es gratis y lo ponés en marcha vos. Si preferís que lo hagamos nosotros, está la implementación asistida, opcional y de pago único (USD 400): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Cuando importás tus datos se borran los de ejemplo.',
+    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor y lo ponés en marcha vos. Si preferís que lo hagamos nosotros, está la implementación asistida, opcional y de pago único en pesos (ver «Lo que cuesta»): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Cuando importás tus datos se borran los de ejemplo.',
   },
   {
     clave: 'nunca',
@@ -311,40 +311,27 @@ export const PREGUNTAS = [
 ]
 
 // ---------------------------------------------------------------------------------------
-// Los planes. Movidos tal cual desde recorrido/SeccionPrecio.vue (13/11/2026).
+// Los precios: la OFERTA VIGENTE v2 (26/11/2026), todo en pesos y precio final, sin IVA.
 // ---------------------------------------------------------------------------------------
 
+/*
+ * 🔴 FUENTE ÚNICA = el admin: `GET https://api-admin.comerciocity.com/api/landing/precios` (público, contrato v2 de
+ * `PreciosVigentesSettings`). `Precios.vue` lo pide al montarse y, si responde bien, usa SUS cifras (ver
+ * `precios_desde_admin` más abajo); si falla o tarda más de 4 segundos, la página se queda con estas, que son las de los
+ * valores por defecto del admin al 30/11/2026. Si Lucas cambia un precio en el admin, el respaldo de acá se actualiza a mano
+ * cuando haya un momento: la página igual muestra lo del admin.
+ */
+
 /**
- * Las TRES mensualidades (Lucas, 20/11/2026): se quitó Plus y Empresa pasó a operaciones ilimitadas; los importes,
- * los usuarios y el excedente de Inicial e Intermedio no cambian. Cómo se armaron originalmente (3/11/2026, cuatro
- * planes; el de Plus y los cortes de Empresa quedan como historia, ya no se publican):
- *
- * - LA REFERENCIA. Contagram (contagram.com, leído el 3/11/2026): es el único competidor que
- *   corta sus planes por OPERACIONES (ventas + compras + gastos) y no por comprobantes de
- *   venta, y es lo que Lucas pidió copiar. Sus planes, sin IVA: Inicial $58.900 (0 a 100
- *   operaciones, 1 usuario, excedente $800), Intermedio $89.900 (101 a 250, 2 usuarios,
- *   $600), Plus $209.900 (251 a 500, 2 usuarios, $200), Empresa $276.900 (501 a 3.000,
- *   3 usuarios, $80); usuario adicional $32.000. Dux y Contabilium se miraron el mismo día
- *   para ubicarse (`00-precios-contagram-y-guion.md` §2b del programa): cortan por
- *   comprobantes de venta y no son la referencia.
- * - EL PRECIO. 5 % menos que el número que publica Contagram (su neto, sin IVA), y ese es el
- *   precio FINAL nuestro: no se le suma IVA (esquema A, elegido por Lucas el 3/11/2026).
- *   Inicial $58.900 × 0,95 = $55.955 → $55.900; Intermedio $85.405 → $85.400; Plus $199.405 →
- *   $199.400; Empresa $263.055 → $263.000. Se redondea siempre para abajo, a la centena, para
- *   que la diferencia nunca quede por debajo del 5 % (como se hizo el 26/10 con Dux).
- *   Excedentes: $760 / $570 / $190 / $76. Usuario extra: $32.000 × 0,95 = $30.400.
- * - LO QUE SE VE. La mitad: $27.950 / $42.700 / $99.700 / $131.500, porque los primeros tres
- *   meses tienen el 50 % de descuento y Lucas pidió mostrar ya ese número, sin decir cuánto
- *   queda después (`mensual` queda acá como referencia y es lo que dice el manual de precios).
- * - LOS NOMBRES Y LOS CORTES. Los de Contagram: Inicial, Intermedio, Plus y Empresa; 0-100,
- *   101-250, 251-500 y 501-3.000. Más de 3.000, a medida.
- * - USUARIOS. 1 / 2 / 2 / 3 incluidos, como Contagram.
+ * Las TRES mensualidades de gestión (oferta v2): se miden por operaciones (ventas + compras + gastos). `mensual` es el abono
+ * lleno; `promocional` es lo que se MUESTRA, con el 50 % de descuento de los primeros 3 meses (Lucas, 3/11/2026: mostrar ya
+ * ese número). Empresa no tiene tope de operaciones ni excedente.
  */
 export const PLANES = [
   {
     clave: 'inicial',
     nombre: 'Inicial',
-    limite: 'Hasta 100 operaciones por mes',
+    limite: 'De 0 a 200 operaciones por mes',
     mensual: 55900,
     promocional: 27950,
     usuarios: 1,
@@ -354,7 +341,7 @@ export const PLANES = [
   {
     clave: 'intermedio',
     nombre: 'Intermedio',
-    limite: 'De 101 a 250 operaciones por mes',
+    limite: 'De 201 a 600 operaciones por mes',
     mensual: 85400,
     promocional: 42700,
     usuarios: 2,
@@ -365,9 +352,9 @@ export const PLANES = [
   {
     clave: 'empresa',
     nombre: 'Empresa',
-    limite: 'Operaciones ilimitadas',
-    mensual: 263000,
-    promocional: 131500,
+    limite: 'Operaciones ilimitadas (desde 601)',
+    mensual: 182700,
+    promocional: 91350,
     usuarios: 3,
     /* Sin excedente: Empresa no tiene tope de operaciones (Lucas, 20/11/2026). */
     excedente: null,
@@ -375,13 +362,38 @@ export const PLANES = [
   },
 ]
 
+/** Cada usuario adicional, por mes, en cualquier plan. */
+export const USUARIO_EXTRA = 19000
+
+/** La tienda online: una mensualidad, sin descuento. */
+export const TIENDA = {
+  mensual: 24900,
+}
+
 /**
- * La implementación asistida: servicio OPCIONAL, pago único, que NO es parte de las mensualidades ni del sistema
- * gratis (Lucas, 20/11/2026; reemplaza lo de «implementación gratis» del manual anterior). El monto está en dólares.
- * 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica acá.
+ * Los paquetes de Agentes de IA (incluyen el agente de WhatsApp), por mes. Se cotizan con el dólar y se actualizan: por eso
+ * la página aclara «montos en pesos, se actualizan con la cotización del dólar».
+ */
+export const AGENTES = [
+  { clave: 'inicial', nombre: 'Inicial', mensual: 20100 },
+  { clave: 'pro', nombre: 'Pro', mensual: 60300 },
+  { clave: 'max', nombre: 'Max', mensual: 140700 },
+]
+
+/**
+ * La implementación asistida: servicio OPCIONAL, de pago único en pesos, que NO es parte de las mensualidades. Cuesta lo
+ * mismo por cada producto (gestión, tienda o agentes); las tres juntas tienen un descuento. Se arranca con la mitad, que no
+ * es reembolsable. 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica.
  */
 export const IMPLEMENTACION = {
-  precio_usd: 400,
+  /** Por producto. */
+  precio: 628400,
+  /** Las tres juntas, con el descuento ya aplicado. */
+  las_tres: 1319640,
+  /** Descuento de las tres juntas, en %. */
+  descuento: 30,
+  /** Con cuánto se arranca, en %. */
+  anticipo: 50,
   /** Cómo se dice el pago. */
   pago: 'Pago único',
   incluye: [
@@ -392,8 +404,93 @@ export const IMPLEMENTACION = {
   ],
 }
 
-/** Cada usuario adicional, por mes, en cualquier plan (Contagram $32.000 × 0,95 → $30.400). */
-export const USUARIO_EXTRA = 30400
+/**
+ * Traduce lo que devuelve el admin (`GET landing/precios`, contrato v2) a las cifras que muestra la landing, con la misma
+ * forma que las constantes de arriba. Devuelve null si la respuesta no es una v2 completa y válida (sin tocar nada: la página
+ * se queda con el respaldo local).
+ *
+ * @param {object|null} contrato Cuerpo JSON de la respuesta.
+ * @returns {{planes: Array, usuario_extra: number, tienda: {mensual: number}, agentes: Array, implementacion: object,
+ *   descuento: {porcentaje: number, meses: number}}|null}
+ */
+export function precios_desde_admin(contrato) {
+  const numero = function (valor) {
+    return typeof valor === 'number' && isFinite(valor) && valor >= 0
+  }
+  try {
+    if (!contrato || contrato.version !== 2 || !contrato.gestion || !Array.isArray(contrato.gestion.planes)) {
+      return null
+    }
+    const gestion = contrato.gestion
+    if (gestion.planes.length < 3 || !numero(gestion.usuario_extra)) {
+      return null
+    }
+    const bienvenida = gestion.descuento_bienvenida || {}
+    const porcentaje = numero(bienvenida.porcentaje) ? bienvenida.porcentaje : 0
+    const meses = numero(bienvenida.meses) ? bienvenida.meses : 0
+    const con_descuento = porcentaje > 0 && meses > 0
+
+    const planes = gestion.planes.map(function (plan, indice) {
+      if (!plan || !numero(plan.abono) || !numero(plan.usuarios) || typeof plan.nombre !== 'string') {
+        throw new Error('plan inválido')
+      }
+      const respaldo = PLANES[indice] || {}
+      const limite = plan.hasta === null || plan.hasta === undefined
+        ? 'Operaciones ilimitadas (desde ' + plan.desde + ')'
+        : 'De ' + plan.desde + ' a ' + plan.hasta + ' operaciones por mes'
+      return {
+        clave: plan.clave || respaldo.clave,
+        nombre: plan.nombre,
+        limite: limite,
+        mensual: plan.abono,
+        promocional: con_descuento ? Math.round(plan.abono * (100 - porcentaje) / 100) : plan.abono,
+        usuarios: plan.usuarios,
+        excedente: numero(plan.excedente) && plan.excedente > 0 ? plan.excedente : null,
+        para: respaldo.para || '',
+        destacado: !!respaldo.destacado,
+      }
+    })
+
+    if (!contrato.tienda || !numero(contrato.tienda.mensualidad)) {
+      return null
+    }
+    if (!contrato.agentes || !Array.isArray(contrato.agentes.paquetes) || !contrato.agentes.paquetes.length) {
+      return null
+    }
+    const agentes = contrato.agentes.paquetes.map(function (paquete) {
+      if (!paquete || !numero(paquete.mensualidad) || typeof paquete.nombre !== 'string') {
+        throw new Error('paquete inválido')
+      }
+      return { clave: paquete.clave, nombre: paquete.nombre, mensual: paquete.mensualidad }
+    })
+
+    const impl = contrato.implementaciones
+    if (!impl || !Array.isArray(impl.items) || !impl.items.length || !impl.tres_juntos) {
+      return null
+    }
+    const primero = impl.items[0]
+    if (!primero || !numero(primero.precio) || !numero(impl.tres_juntos.precio)) {
+      return null
+    }
+    const implementacion = Object.assign({}, IMPLEMENTACION, {
+      precio: primero.precio,
+      las_tres: impl.tres_juntos.precio,
+      descuento: numero(impl.tres_juntos.descuento_porcentaje) ? impl.tres_juntos.descuento_porcentaje : IMPLEMENTACION.descuento,
+      anticipo: numero(impl.anticipo_porcentaje) ? impl.anticipo_porcentaje : IMPLEMENTACION.anticipo,
+    })
+
+    return {
+      planes: planes,
+      usuario_extra: gestion.usuario_extra,
+      tienda: { mensual: contrato.tienda.mensualidad },
+      agentes: agentes,
+      implementacion: implementacion,
+      descuento: { porcentaje: porcentaje, meses: meses },
+    }
+  } catch (error) {
+    return null
+  }
+}
 
 /** El punto de miles de Argentina: 27.950. */
 const FORMATO_PESOS = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 })
@@ -406,13 +503,13 @@ export function formatear_pesos(monto) {
   return '$' + FORMATO_PESOS.format(monto)
 }
 
-/** Lo que incluye la mensualidad, con las palabras de Lucas (26/10/2026 y 3/11/2026). */
+/** Lo que incluye la mensualidad, con las palabras de Lucas (26/10/2026 y 3/11/2026). La usa el recorrido anterior (sin montar). */
 export const INCLUYE = [
   { icono: 'bi-laptop', texto: 'Acceso al sistema desde cualquier dispositivo.' },
     { icono: 'bi-bag-check', texto: 'La tienda online de tu negocio funcionando 24/7.', etiqueta: 'si sumás Tienda' },
   { icono: 'bi-stars', texto: 'El sistema de agentes, con los tokens para usarlo.', etiqueta: 'si sumás Agentes' },
   { icono: 'bi-whatsapp', texto: 'Soporte por WhatsApp de por vida.' },
-  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación asistida (opcional, USD 400 pago único).' },
+  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación asistida (opcional, de pago único).' },
   { icono: 'bi-arrow-repeat', texto: 'Actualizaciones constantes de la plataforma.' },
 ]
 

@@ -2146,6 +2146,101 @@
 	font-weight: 600;
 }
 
+.lnd-badge--prueba {
+	margin-top: 1.4rem;
+	background: rgba(11, 132, 248, 0.1);
+	color: #0a62c0;
+}
+
+.lnd-h3-planes {
+	margin-top: 3.4rem !important;
+}
+
+.lnd-h3-planes--primero {
+	margin-top: 3rem !important;
+}
+
+.lnd-h3-planes__opcional {
+	font-weight: 500;
+	color: var(--lnd-tx2);
+}
+
+.lnd-incluye--planes {
+	margin-top: 0.4rem;
+}
+
+/* Agentes: una fila por paquete. */
+.lnd-oferta__item .lnd-agentes {
+	margin: 0.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lnd-agentes li {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	padding: 0.6rem 0;
+	border-top: 1px solid var(--lnd-borde);
+	font-size: 1rem;
+}
+
+.lnd-agentes b {
+	font-size: 1.3rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+.lnd-agentes i {
+	font-size: 0.85rem;
+	font-style: normal;
+	font-weight: 500;
+	color: var(--lnd-tx2);
+}
+
+.lnd-oferta__item .lnd-oferta__nota {
+	margin-top: 0.7rem;
+	font-size: 0.85rem;
+	color: var(--lnd-tx2);
+}
+
+/* Implementación. */
+.lnd-impl {
+	margin-top: 1.4rem;
+}
+
+.lnd-impl__montos .lnd-oferta__monto {
+	margin-bottom: 0.4rem !important;
+}
+
+.lnd-impl__tres {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 1.15rem !important;
+	color: var(--lnd-tx) !important;
+}
+
+.lnd-impl__tres b {
+	font-size: 1.4rem;
+	letter-spacing: -0.02em;
+}
+
+.lnd-impl__off {
+	padding: 0.15rem 0.6rem;
+	border-radius: 999px;
+	background: rgba(22, 163, 74, 0.14);
+	color: #15803d;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.lnd-oferta__item .lnd-impl__anticipo {
+	margin: 0.4rem 0 1rem;
+	font-size: 0.95rem;
+}
+
 .lnd-planes {
 	display: flex;
 	gap: 0.9rem;
@@ -2288,7 +2383,7 @@
 .lnd-oferta {
 	display: grid;
 	gap: 1rem;
-	margin: 2.8rem 0 3rem;
+	margin: 1.4rem 0 0;
 }
 
 .lnd-oferta__item {
@@ -2700,6 +2795,14 @@
 	.lnd-oferta {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		align-items: start;
+	}
+
+	/* La implementación: los montos a la izquierda y lo que incluye a la derecha. */
+	.lnd-impl {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		gap: 2rem;
+		align-items: center;
 	}
 
 	.lnd-puntos {
