@@ -194,41 +194,75 @@
 
 /* ---------- Barra de la promo y encabezado ---------- */
 
+/* La promo (Lucas, 30/11/2026): fondo oscuro de marca y texto blanco, para que se despegue del encabezado blanco de abajo
+   (antes era un celeste muy claro que se confundía con él). */
 .lnd-promo {
 	margin: 0;
-	padding: 0.6rem 1rem;
-	background: rgba(11, 132, 248, 0.09);
-	color: var(--lnd-tx);
+	padding: 0.65rem 1rem;
+	background: linear-gradient(90deg, #0b1b3f 0%, #12307a 55%, #0b1b3f 100%);
+	color: #fff;
 	font-size: 0.8125rem;
 	font-weight: 500;
+	line-height: 1.35;
 	text-align: center;
 }
 
-.lnd-promo b {
+/* «50 % off» resaltado en una píldora verde. */
+.lnd-promo__pildora {
+	display: inline-block;
+	margin-right: 0.3rem;
+	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	background: #22c55e;
+	color: #052e16;
+	font-size: 0.78rem;
 	font-weight: 700;
-	color: #0a62c0;
+	letter-spacing: 0.01em;
 }
 
 .lnd-promo__largo {
 	display: none;
 }
 
-/* Encabezado translúcido pegado arriba (apple-design §12: chrome liviano, blur sólo sobre una barra chica). */
+/* Alto del encabezado pegado: las secciones se frenan debajo de él (scroll-margin-top) para que no les tape el título. */
+.lnd {
+	--lnd-alto-encabezado: 6.4rem;
+}
+
+/* Todas las secciones a las que lleva la navegación. */
+.lnd [id='funciones'],
+.lnd [id='soluciones'],
+.lnd [id='casos-de-exito'],
+.lnd [id='precios'] {
+	scroll-margin-top: var(--lnd-alto-encabezado);
+}
+
+/* Scroll suave hacia la sección (la página scrollea dentro de <main class="sitio-scroller">, no en el documento); con
+   «reducir movimiento» el salto es directo. */
+@media (prefers-reduced-motion: no-preference) {
+	.sitio-scroller {
+		scroll-behavior: smooth;
+	}
+}
+
+/* Encabezado pegado arriba: blanco casi sólido, con una línea abajo (apple-design §12: blur sólo sobre una barra chica). */
 .lnd-encabezado {
 	position: sticky;
 	top: 0;
 	z-index: 30;
-	padding: 0.8rem 1.25rem;
-	background: rgba(248, 249, 252, 0.72);
+	padding: 0.7rem 1.25rem 0.55rem;
+	background: rgba(255, 255, 255, 0.92);
 	-webkit-backdrop-filter: saturate(180%) blur(18px);
 	backdrop-filter: saturate(180%) blur(18px);
-	box-shadow: 0 1px 0 rgba(28, 35, 51, 0.06);
+	box-shadow: 0 1px 0 rgba(28, 35, 51, 0.08), 0 8px 24px -18px rgba(16, 24, 40, 0.35);
 }
 
 .lnd-encabezado__dentro {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: center;
+	gap: 0.35rem 1.5rem;
 	width: 100%;
 	max-width: 1120px;
 	margin: 0 auto;
@@ -237,6 +271,36 @@
 .lnd-encabezado img {
 	height: 1.7rem;
 	width: auto;
+}
+
+/* En el teléfono la navegación va en una segunda fila, debajo del logo, con scroll horizontal si no entra. */
+.lnd-nav {
+	order: 3;
+	display: flex;
+	flex: 1 1 100%;
+	justify-content: center;
+	gap: 0.2rem;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.lnd-nav::-webkit-scrollbar {
+	display: none;
+}
+
+.lnd-nav a {
+	flex: none;
+	padding: 0.45rem 0.7rem;
+	border-radius: 999px;
+	font-size: 0.9rem;
+	font-weight: 500;
+	color: var(--lnd-tx2);
+	transition: background-color 160ms ease, color 160ms ease;
+}
+
+.lnd-nav a:hover {
+	background: rgba(11, 132, 248, 0.09);
+	color: #0a62c0;
 }
 
 .lnd-encabezado__wa {
@@ -1415,8 +1479,24 @@
 		display: inline;
 	}
 
+	.lnd {
+		--lnd-alto-encabezado: 4.8rem;
+	}
+
 	.lnd-encabezado {
 		padding: 0.9rem 2rem;
+	}
+
+	/* Una sola fila: logo, links y WhatsApp. */
+	.lnd-encabezado__dentro {
+		flex-wrap: nowrap;
+		justify-content: space-between;
+	}
+
+	.lnd-nav {
+		order: 0;
+		flex: 0 1 auto;
+		overflow: visible;
 	}
 
 	.lnd-encabezado__wa {
