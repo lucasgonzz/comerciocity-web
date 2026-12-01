@@ -903,6 +903,73 @@
 	border: 1px solid var(--lnd-borde);
 }
 
+/* Segunda fila de la cinta: las tiendas online de los clientes. Misma animación, con su propia duración (22 tarjetas
+   de ~15 rem ≈ 70 px por segundo, igual que la de arriba). */
+.lnd-cinta__rotulo {
+	margin: 1.5rem 0 0;
+	text-align: center;
+	font-size: 0.95rem;
+	color: var(--lnd-texto-suave, inherit);
+}
+
+.lnd-cinta--tiendas {
+	margin-top: 0.75rem;
+}
+
+.lnd-cinta--tiendas .lnd-cinta__pista {
+	animation-duration: 70s;
+}
+
+.lnd-cinta__tienda {
+	flex: none;
+}
+
+.lnd-cinta__tienda a {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	height: 100%;
+	padding: 0.5rem 1rem 0.5rem 0.5rem;
+	border-radius: 1.1rem;
+	background: #fff;
+	border: 1px solid var(--lnd-borde);
+	color: inherit;
+	text-decoration: none;
+}
+
+.lnd-cinta__tienda a:hover,
+.lnd-cinta__tienda a:focus-visible {
+	border-color: currentColor;
+}
+
+.lnd-cinta__tienda img,
+.lnd-cinta__inicial {
+	width: 3.2rem;
+	height: 3.2rem;
+	flex: none;
+	object-fit: contain;
+	border-radius: 0.8rem;
+}
+
+.lnd-cinta__inicial {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	background: var(--lnd-borde);
+}
+
+.lnd-cinta__tienda-datos {
+	display: flex;
+	flex-direction: column;
+	min-width: 8rem;
+	line-height: 1.25;
+}
+
+.lnd-cinta__tienda-datos small {
+	opacity: 0.65;
+}
+
 /* La tarjeta de reseña de Google. */
 .lnd-resena {
 	display: flex;
