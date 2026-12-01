@@ -54,11 +54,43 @@
         </li>
       </ul>
     </div>
+
+    <!-- Segunda fila (misión `landing-fila-tiendas`, 1/12/2026): las tiendas online de los clientes que tienen e-commerce
+         (`tiendas_de_clientes`, que ya deja afuera las apagadas). Cada tarjeta abre la tienda en una pestaña nueva. Misma
+         cinta que la de arriba: se mueve sola, y al terminar la primera mitad la segunda copia ocupa su lugar y vuelve a
+         empezar sin saltos. -->
+    <p class="lnd-cinta__rotulo">Y varios ya venden por internet. Entrá a sus tiendas:</p>
+    <div class="lnd-cinta lnd-cinta--tiendas" tabindex="-1" role="region" aria-label="Tiendas online de clientes de ComercioCity">
+      <ul class="lnd-cinta__pista">
+        <li v-for="tienda in vuelta_tiendas(0)" :key="tienda.clave" class="lnd-cinta__tienda">
+          <a :href="tienda.url" target="_blank" rel="noopener noreferrer">
+            <img v-if="tienda.logo" :src="tienda.logo" alt="" width="320" height="320" loading="lazy" decoding="async" />
+            <span v-else class="lnd-cinta__inicial" aria-hidden="true">{{ tienda.nombre.charAt(0) }}</span>
+            <span class="lnd-cinta__tienda-datos">
+              <b>{{ tienda.nombre }}</b>
+              <small>{{ tienda.rubro }}</small>
+            </span>
+            <span class="lnd-sr">(se abre en una pestaña nueva)</span>
+          </a>
+        </li>
+        <!-- La segunda copia, sólo para el bucle: sin foco ni lectores de pantalla. -->
+        <li v-for="tienda in vuelta_tiendas(1)" :key="tienda.clave" class="lnd-cinta__tienda" aria-hidden="true">
+          <a :href="tienda.url" target="_blank" rel="noopener noreferrer" tabindex="-1">
+            <img v-if="tienda.logo" :src="tienda.logo" alt="" width="320" height="320" loading="lazy" decoding="async" />
+            <span v-else class="lnd-cinta__inicial">{{ tienda.nombre.charAt(0) }}</span>
+            <span class="lnd-cinta__tienda-datos">
+              <b>{{ tienda.nombre }}</b>
+              <small>{{ tienda.rubro }}</small>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </section>
 </template>
 
 <script>
-import { logos_clientes } from '../recorrido/clientes'
+import { logos_clientes, tiendas_de_clientes } from '../recorrido/clientes'
 import { GOOGLE, NEGOCIOS_QUE_LO_USAN, RESENAS_GOOGLE } from './datos'
 
 /**
@@ -97,6 +129,8 @@ export default {
       negocios: NEGOCIOS_QUE_LO_USAN,
       google: GOOGLE,
       items: armar_cinta(logos_clientes, RESENAS_GOOGLE),
+      /* Sólo los clientes con e-commerce activo (ver recorrido/clientes.js). */
+      tiendas: tiendas_de_clientes,
     }
   },
 
@@ -111,6 +145,18 @@ export default {
     vuelta(copia) {
       return this.items.map(function (item) {
         return Object.assign({}, item, { clave: item.clave + '-' + copia })
+      })
+    },
+
+    /**
+     * Una de las dos copias de la fila de tiendas (la segunda sólo sirve para el bucle), con claves distintas.
+     *
+     * @param {number} copia 0 o 1.
+     * @returns {Array<object>}
+     */
+    vuelta_tiendas(copia) {
+      return this.tiendas.map(function (tienda) {
+        return Object.assign({}, tienda, { clave: tienda.id + '-' + copia })
       })
     },
 
