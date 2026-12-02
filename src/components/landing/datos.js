@@ -266,7 +266,8 @@ export const PASOS = [
  * el agente contesta por WhatsApp: la página no puede decir otra cosa), con sus límites. Si una respuesta
  * deja de ser cierta, se saca la pregunta.
  *
- * `historia: true` agrega debajo de la respuesta el video de la historia (pieza 02 de la serie pizarra).
+ * El video de la historia (pieza 02) está RETIRADO de la landing (2/12/2026): decía que la implementación es gratis.
+ * Hasta que se regrabe, la pregunta «quienes» es sólo texto (manifiesto landing-manifest.json, `retired`).
  */
 export const PREGUNTAS = [
   {
@@ -305,8 +306,7 @@ export const PREGUNTAS = [
   {
     clave: 'quienes',
     pregunta: '¿Quiénes están detrás de ComercioCity?',
-    respuesta: 'Lucas, el fundador, lo cuenta en tres minutos: del quiosco familiar en Gualeguay a una plataforma donde la gestión, la tienda y los agentes comparten la misma información.',
-    historia: true,
+    respuesta: 'Lucas, el fundador: del quiosco familiar en Gualeguay a una plataforma donde la gestión, la tienda y los agentes comparten la misma información. La implementación la hacemos nosotros, de pago único en pesos (ver «Lo que cuesta»).',
   },
 ]
 

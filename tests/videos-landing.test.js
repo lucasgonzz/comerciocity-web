@@ -130,3 +130,21 @@ test('historia es un desplegable; al cerrar desmonta y pausa el reproductor', as
   assert.match(fuente, /v-if="historia_abierta"/)
   assert.match(fuente, /@toggle="historia_abierta = \$event.target.open"/)
 })
+
+test('historia retirada (2/12/2026): el video dice que la implementación es gratis, no se muestra en la landing', async () => {
+  const historia = manifiesto.videos.historia
+  assert.equal(historia.published, false)
+  assert.equal(historia.verified, false)
+  assert.equal(historia.retired, true)
+  assert.ok(historia.retired_note && historia.retired_note.length > 40)
+  assert.equal(video_publicado(historia), false)
+  assert.equal(seleccionar_video(historia), null)
+  /* Los archivos no se borran: se regraban y se reactivan. */
+  const vtt = await readFile(new URL('../src/assets/videos/02-historia-de-comerciocity-claude-v1.es.vtt', import.meta.url), 'utf8')
+  assert.match(vtt, /totalmente gratis/)
+  /* La pregunta frecuente ya no monta el video ni lo importa. */
+  const preguntas = await readFile(new URL('../src/components/landing/Preguntas.vue', import.meta.url), 'utf8')
+  assert.doesNotMatch(preguntas.replace(/<!--[\s\S]*?-->/g, ""), /<video|item\.historia|\.vtt|landing-manifest/)
+  const datos = await readFile(new URL('../src/components/landing/datos.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(datos, /^\s*historia: true/m)
+})

@@ -16,10 +16,13 @@
       "sha256": "1248519e4938ae2d88b959975a0307a4909f233c50dbded54c2e113694208e01",
       "title": "Historia de ComercioCity",
       "duration": "3:04",
-      "published": true,
-      "verified": true,
+      "published": false,
+      "verified": false,
       "url": "https://videos.comerciocity.store/landing-prueba/20261111/02-historia-de-comerciocity-claude-v1-1248519e4938ae2d.mp4",
-      "verified_at": "2026-11-11T14:24:33.288183+00:00"
+      "verified_at": "2026-11-11T14:24:33.288183+00:00",
+      "retired": true,
+      "retired_at": "2026-12-02",
+      "retired_note": "Retirado de la landing: el video dice «la implementación es totalmente gratis» y «migración, acompañamiento y configuración totalmente gratis» (VTT líneas ~142 y ~149), y desde el 2/12/2026 la implementación sólo se contrata (pago único). Reactivar (published/verified true) recién cuando se regrabe y verifique. Los archivos mp4/VTT no se borran."
     }
   }
 }
