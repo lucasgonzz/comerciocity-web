@@ -116,7 +116,7 @@ export const MODULOS_ESCENA = [
  */
 export const GUION_BIENVENIDA = [
   'Hola, soy Lucas, fundador de ComercioCity. Esto que estás viendo es el sistema completo, el mismo que usan nuestros clientes: con la tienda online y los agentes de inteligencia artificial andando. Lo tenés gratis siete días para que lo pruebes con tu negocio de verdad.',
-  'Los productos que ves son de ejemplo: cuando importes tu Excel, se reemplazan por los tuyos. Si no tenés Excel, podés importar el PDF de tu proveedor, o sumar la implementación asistida, opcional y de pago único (USD 400): migramos y limpiamos tu información y tu catálogo completo, y cargamos las fotos disponibles. Martín te cuenta cómo es.',
+  'Los productos que ves son de ejemplo de tu rubro. Si querés tus productos, precios y fotos cargados, la implementación la hacemos nosotros, con pago único (USD 400): migramos y limpiamos tu información y tu catálogo completo, y cargamos las fotos disponibles. Martín te cuenta cómo es.',
   'Martín te va a escribir en un rato por el número de soporte; preguntale lo que necesites. Y antes de que termine la prueba te llama Tomás, de nuestro equipo, para ver cómo seguimos. Bienvenido.',
 ]
 

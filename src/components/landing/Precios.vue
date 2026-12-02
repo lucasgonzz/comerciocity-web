@@ -1,7 +1,7 @@
 <template>
   <!-- Lo que cuesta (oferta vigente v2 del 26/11/2026, todo en pesos y precio final, sin IVA). Tres bloques: 1) el sistema de
        gestión, con sus tres mensualidades por operaciones (en el teléfono, carrusel horizontal con puntos; desde 768 px,
-       grilla); 2) «Sumale»: la tienda online y los agentes de IA; 3) la implementación asistida, opcional y de pago único.
+       grilla); 2) «Sumale»: la tienda online y los agentes de IA; 3) la implementación asistida, de pago único.
        La cifra grande de cada mensualidad es la del descuento de los primeros 3 meses y se dice así al lado del monto.
 
        Las cifras vienen del admin (`GET landing/precios`, fuente única): al montarse se piden y, si responden bien, se usan;
@@ -73,7 +73,7 @@
       </div>
 
       <!-- 3. Implementación -->
-      <h3 class="lnd-h3-planes">Implementación asistida <span class="lnd-h3-planes__opcional">(opcional)</span></h3>
+      <h3 class="lnd-h3-planes">Implementación asistida</h3>
       <article class="lnd-oferta__item lnd-oferta__item--opcional lnd-impl">
         <div class="lnd-impl__montos">
           <p class="lnd-oferta__monto">{{ formatear(implementacion.precio) }} <span>por producto · {{ implementacion.pago.toLowerCase() }}</span></p>
@@ -89,7 +89,7 @@
       </article>
 
       <p class="lnd-incluye">
-        <b>Precios finales, no se suma IVA.</b> La implementación asistida es un servicio aparte, opcional y de pago
+        <b>Precios finales, no se suma IVA.</b> La implementación asistida es un servicio aparte, de pago
         único: no forma parte de ningún plan.
       </p>
 

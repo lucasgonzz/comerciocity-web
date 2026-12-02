@@ -53,14 +53,14 @@
           <ul class="prueba__puntos">
             <li>
               <i class="bi bi-gift" aria-hidden="true"></i>
-              <span>El sistema de gestión es gratis.</span>
+              <span>Probar el sistema es gratis.</span>
             </li>
             <li>
               <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
               <span>
-                Importás tu Excel o el PDF de tu proveedor cuando quieras, por tu cuenta. Si preferís que lo
-                hagamos nosotros, escribile a Martín por WhatsApp y te contamos de la implementación asistida
-                (opcional, USD 400 pago único).
+                Tu sistema arranca con datos de ejemplo de tu rubro. Si querés tus productos, precios y fotos
+                cargados, la implementación la hacemos nosotros (USD 400, pago único): escribile a Martín por
+                WhatsApp y te cuenta.
               </span>
             </li>
             <li>

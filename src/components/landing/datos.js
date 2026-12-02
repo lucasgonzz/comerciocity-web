@@ -257,7 +257,7 @@ export const TESTIMONIOS_DESTACADOS = ['ferretotal', 'fenix', 'san-blas', 'san-c
 /** Cómo arrancás. Fuente: el guion de bienvenida de la prueba (`analitica/prueba.js`) y el posicionamiento. */
 export const PASOS = [
   { titulo: 'Creás tu cuenta', texto: 'Dos minutos, sin tarjeta. Entrás al sistema completo.' },
-  { titulo: 'Cargás tus productos', texto: 'Importás tu Excel o el PDF del proveedor. Si preferís que lo hagamos nosotros, está la implementación asistida (opcional).' },
+  { titulo: 'Cargás tus productos', texto: 'Arrancás con datos de ejemplo de tu rubro. Tus productos, precios y fotos los cargamos nosotros con la implementación (pago único).' },
   { titulo: 'Lo usás con tus datos', texto: 'Gestión, tienda y agentes. Antes de que termine, te llamamos.' },
 ]
 
@@ -272,7 +272,7 @@ export const PREGUNTAS = [
   {
     clave: 'cargar',
     pregunta: '¿Tengo que cargar todo yo?',
-    respuesta: 'No. Podés importar tu Excel o el PDF de tu proveedor y lo ponés en marcha vos. Si preferís que lo hagamos nosotros, está la implementación asistida, opcional y de pago único en pesos (ver «Lo que cuesta»): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Cuando importás tus datos se borran los de ejemplo.',
+    respuesta: 'No. Lo ponemos en marcha nosotros con la implementación, de pago único en pesos (ver «Lo que cuesta»): migramos y limpiamos tu información y tu catálogo, sin límite de productos, y cargamos las fotos disponibles en internet o en el material que nos pases. Al cargar tus datos se reemplazan los de ejemplo.',
   },
   {
     clave: 'nunca',
@@ -381,7 +381,7 @@ export const AGENTES = [
 ]
 
 /**
- * La implementación asistida: servicio OPCIONAL, de pago único en pesos, que NO es parte de las mensualidades. Cuesta lo
+ * La implementación asistida: servicio de pago único en pesos (única vía de carga: desde el 02/12/2026 no hay implementación gratis), que NO es parte de las mensualidades. Cuesta lo
  * mismo por cada producto (gestión, tienda o agentes); las tres juntas tienen un descuento. Se arranca con la mitad, que no
  * es reembolsable. 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica.
  */
@@ -399,7 +399,7 @@ export const IMPLEMENTACION = {
   incluye: [
     'Migración y limpieza de tu información y tu catálogo, sin límite de productos.',
     'Carga de las fotos que haya disponibles en internet o en el material que nos pases.',
-    'Aceptamos tus Excel, PDF y las webs de tus proveedores.',
+    'Trabajamos con tus Excel, PDF y las webs de tus proveedores.',
     'Modificaciones gratis de por vida.',
   ],
 }
@@ -509,7 +509,7 @@ export const INCLUYE = [
     { icono: 'bi-bag-check', texto: 'La tienda online de tu negocio funcionando 24/7.', etiqueta: 'si sumás Tienda' },
   { icono: 'bi-stars', texto: 'El sistema de agentes, con los tokens para usarlo.', etiqueta: 'si sumás Agentes' },
   { icono: 'bi-whatsapp', texto: 'Soporte por WhatsApp de por vida.' },
-  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación asistida (opcional, de pago único).' },
+  { icono: 'bi-sliders', texto: 'Desarrollo de funcionalidades a medida, gratis de por vida si contratás la implementación (pago único).' },
   { icono: 'bi-arrow-repeat', texto: 'Actualizaciones constantes de la plataforma.' },
 ]
 
