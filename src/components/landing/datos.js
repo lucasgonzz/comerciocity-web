@@ -381,18 +381,21 @@ export const AGENTES = [
 ]
 
 /**
- * La implementación asistida: servicio de pago único en pesos (única vía de carga: desde el 02/12/2026 no hay implementación gratis), que NO es parte de las mensualidades. Cuesta lo
- * mismo por cada producto (gestión, tienda o agentes); las tres juntas tienen un descuento. Se arranca con la mitad, que no
- * es reembolsable. 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica.
+ * La implementación asistida: servicio de pago único en pesos (única vía de carga: desde el 02/12/2026 no hay implementación gratis), que NO es parte de las mensualidades.
+ * Desde el 03/12/2026 (misión `embudo-prueba-y-reunion-lucas`) la landing NO publica un precio por producto ni un combo: muestra
+ * sólo «Para arrancar: $X» (no reembolsable) y dice que el total depende de lo que necesite el negocio y se ve en la reunión.
+ * 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica.
  */
 export const IMPLEMENTACION = {
-  /** Por producto. */
+  /** Con cuánto se arranca, en pesos (al dólar de referencia de la oferta). Respaldo de `implementaciones.para_arrancar` del admin. */
+  para_arrancar: 628400,
+  /** Sólo para compatibilidad con el contrato anterior (ya no se muestran): precio por producto. */
   precio: 628400,
-  /** Las tres juntas, con el descuento ya aplicado. */
+  /** Sólo para compatibilidad con el contrato anterior (ya no se muestran): las tres juntas, con el descuento ya aplicado. */
   las_tres: 1319640,
-  /** Descuento de las tres juntas, en %. */
+  /** Sólo para compatibilidad con el contrato anterior (ya no se muestran): descuento de las tres juntas, en %. */
   descuento: 30,
-  /** Con cuánto se arranca, en %. */
+  /** Sólo para compatibilidad con el contrato anterior: con cuánto se arrancaba, en %. */
   anticipo: 50,
   /** Cómo se dice el pago. */
   pago: 'Pago único',
@@ -465,17 +468,21 @@ export function precios_desde_admin(contrato) {
     })
 
     const impl = contrato.implementaciones
-    if (!impl || !Array.isArray(impl.items) || !impl.items.length || !impl.tres_juntos) {
+    if (!impl || !Array.isArray(impl.items) || !impl.items.length) {
       return null
     }
     const primero = impl.items[0]
-    if (!primero || !numero(primero.precio) || !numero(impl.tres_juntos.precio)) {
+    if (!primero || !numero(primero.precio)) {
       return null
     }
+    const tres_juntos = impl.tres_juntos || {}
     const implementacion = Object.assign({}, IMPLEMENTACION, {
+      /* «Para arrancar» sale del admin; si el endpoint todavía no lo trae (versión anterior) o viene vacío (null = se usa un
+         porcentaje), queda el respaldo. Un monto de 0 tampoco sirve para mostrar. */
+      para_arrancar: numero(impl.para_arrancar) && impl.para_arrancar > 0 ? impl.para_arrancar : IMPLEMENTACION.para_arrancar,
       precio: primero.precio,
-      las_tres: impl.tres_juntos.precio,
-      descuento: numero(impl.tres_juntos.descuento_porcentaje) ? impl.tres_juntos.descuento_porcentaje : IMPLEMENTACION.descuento,
+      las_tres: numero(tres_juntos.precio) ? tres_juntos.precio : IMPLEMENTACION.las_tres,
+      descuento: numero(tres_juntos.descuento_porcentaje) ? tres_juntos.descuento_porcentaje : IMPLEMENTACION.descuento,
       anticipo: numero(impl.anticipo_porcentaje) ? impl.anticipo_porcentaje : IMPLEMENTACION.anticipo,
     })
 
