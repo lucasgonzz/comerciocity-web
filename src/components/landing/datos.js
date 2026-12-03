@@ -403,7 +403,6 @@ export const IMPLEMENTACION = {
     'Migración y limpieza de tu información y tu catálogo, sin límite de productos.',
     'Carga de las fotos que haya disponibles en internet o en el material que nos pases.',
     'Trabajamos con tus Excel, PDF y las webs de tus proveedores.',
-    'Modificaciones gratis de por vida.',
   ],
 }
 
