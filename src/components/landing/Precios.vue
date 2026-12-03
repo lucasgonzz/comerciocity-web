@@ -1,7 +1,7 @@
 <template>
   <!-- Lo que cuesta (oferta vigente v2 del 26/11/2026, todo en pesos y precio final, sin IVA). Tres bloques: 1) el sistema de
        gestión, con sus tres mensualidades por operaciones (en el teléfono, carrusel horizontal con puntos; desde 768 px,
-       grilla); 2) «Sumale»: la tienda online y los agentes de IA; 3) la implementación asistida, de pago único.
+       grilla); 2) «Sumale»: la tienda online y los agentes de IA; 3) la implementación asistida, de pago único (sólo «para arrancar»: sin precio por producto ni combo).
        La cifra grande de cada mensualidad es la del descuento de los primeros 3 meses y se dice así al lado del monto.
 
        Las cifras vienen del admin (`GET landing/precios`, fuente única): al montarse se piden y, si responden bien, se usan;
@@ -75,13 +75,10 @@
       <!-- 3. Implementación -->
       <h3 class="lnd-h3-planes">Implementación asistida</h3>
       <article class="lnd-oferta__item lnd-oferta__item--opcional lnd-impl">
+        <!-- Decisión del 03/12/2026: sólo con cuánto se arranca y que el total se ve en la reunión. -->
         <div class="lnd-impl__montos">
-          <p class="lnd-oferta__monto">{{ formatear(implementacion.precio) }} <span>por producto · {{ implementacion.pago.toLowerCase() }}</span></p>
-          <p class="lnd-impl__tres">
-            Las tres juntas, <b>{{ formatear(implementacion.las_tres) }}</b>
-            <span class="lnd-impl__off">{{ implementacion.descuento }} % off</span>
-          </p>
-          <p class="lnd-impl__anticipo">Arrancás con la mitad, que no es reembolsable.</p>
+          <p class="lnd-oferta__monto">Para arrancar: {{ formatear(implementacion.para_arrancar) }} <span>{{ implementacion.pago.toLowerCase() }} · no reembolsable</span></p>
+          <p class="lnd-impl__anticipo">El total de la implementación depende de lo que necesite tu negocio: lo vemos juntos en la reunión.</p>
         </div>
         <ul>
           <li v-for="linea in implementacion.incluye" :key="linea">{{ linea }}</li>
