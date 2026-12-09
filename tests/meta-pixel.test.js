@@ -134,3 +134,128 @@ test('una visita real sigue mandando PageView, CtaPrueba y el Lead con el mismo 
     delete globalThis.document
   }
 })
+
+/* ------------------------------------------------------------------------------------------
+   Misión formulario-calificacion-leads (CA20): los dos nombres nuevos del bus del diagnóstico.
+   `diagnostico_calificado` → Lead y `diagnostico_turno` → Schedule, SOLO con el event_id que
+   devolvió el admin. Tibio, descalificado y clics sueltos no emiten nada al píxel. Cada test
+   arranca con una aserción positiva para que no pase "por no hacer nada".
+   ------------------------------------------------------------------------------------------ */
+
+test('diagnostico_calificado manda UN Lead con el eventID del admin y content_name diagnostico', async () => {
+  const llamadas = []
+  globalThis.window = { fbq: (...args) => llamadas.push(args), location: { search: '' }, localStorage: almacen() }
+  globalThis.document = {}
+  try {
+    const pixel = await cargar_pixel({ VITE_META_PIXEL_ID: '123456' })
+    assert.equal(pixel.iniciar_pixel(), true)
+    llamadas.length = 0
+    pixel.registrar_evento('diagnostico_calificado', { meta_eventos: [{ nombre: 'Lead', event_id: 'cc-lead-1-web-lead' }] })
+    assert.deepEqual(llamadas, [
+      ['track', 'Lead', { content_name: 'diagnostico' }, { eventID: 'cc-lead-1-web-lead' }],
+    ])
+    /* Sin eventos (el admin no calificó para el píxel): cero llamadas nuevas. */
+    llamadas.length = 0
+    pixel.registrar_evento('diagnostico_calificado', { meta_eventos: [] })
+    pixel.registrar_evento('diagnostico_calificado', {})
+    assert.equal(llamadas.length, 0)
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
+})
+
+test('diagnostico_calificado solo acepta Lead con id válido: Schedule, StartTrial e ids raros no convierten', async () => {
+  const llamadas = []
+  globalThis.window = { fbq: (...args) => llamadas.push(args), location: { search: '' }, localStorage: almacen() }
+  globalThis.document = {}
+  try {
+    const pixel = await cargar_pixel({ VITE_META_PIXEL_ID: '123456' })
+    assert.equal(pixel.iniciar_pixel(), true)
+    llamadas.length = 0
+    pixel.registrar_evento('diagnostico_calificado', { meta_eventos: [
+      { nombre: 'Schedule', event_id: 'cc-lead-2-web-schedule' },
+      { nombre: 'StartTrial', event_id: 'cc-lead-2-web-starttrial' },
+      { nombre: 'Lead', event_id: 'id inválido' },
+      { nombre: 'Lead' }, null,
+      { nombre: 'Lead', event_id: 'cc-lead-2-web-lead' },
+    ] })
+    assert.deepEqual(llamadas, [
+      ['track', 'Lead', { content_name: 'diagnostico' }, { eventID: 'cc-lead-2-web-lead' }],
+    ])
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
+})
+
+test('diagnostico_turno manda UN Schedule con su eventID y no acepta un Lead', async () => {
+  const llamadas = []
+  globalThis.window = { fbq: (...args) => llamadas.push(args), location: { search: '' }, localStorage: almacen() }
+  globalThis.document = {}
+  try {
+    const pixel = await cargar_pixel({ VITE_META_PIXEL_ID: '123456' })
+    assert.equal(pixel.iniciar_pixel(), true)
+    llamadas.length = 0
+    pixel.registrar_evento('diagnostico_turno', { meta_eventos: [
+      { nombre: 'Lead', event_id: 'cc-lead-3-web-lead' },
+      { nombre: 'Schedule', event_id: 'cc-lead-3-web-schedule' },
+    ] })
+    assert.deepEqual(llamadas, [
+      ['track', 'Schedule', { content_name: 'diagnostico' }, { eventID: 'cc-lead-3-web-schedule' }],
+    ])
+    llamadas.length = 0
+    pixel.registrar_evento('diagnostico_turno', { meta_eventos: [] })
+    assert.equal(llamadas.length, 0)
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
+})
+
+test('tibio, descalificado y los clics del diagnóstico no emiten nada: solo el calificado convierte', async () => {
+  const llamadas = []
+  globalThis.window = { fbq: (...args) => llamadas.push(args), location: { search: '' }, localStorage: almacen() }
+  globalThis.document = {}
+  try {
+    const pixel = await cargar_pixel({ VITE_META_PIXEL_ID: '123456' })
+    assert.equal(pixel.iniciar_pixel(), true)
+    llamadas.length = 0
+    /* Control positivo: el calificado sí convierte (si no, el resto no probaría nada). */
+    pixel.registrar_evento('diagnostico_calificado', { meta_eventos: [{ nombre: 'Lead', event_id: 'cc-lead-4-web-lead' }] })
+    assert.equal(llamadas.length, 1)
+    llamadas.length = 0
+    pixel.registrar_evento('diagnostico_tibio', { meta_eventos: [{ nombre: 'Lead', event_id: 'cc-lead-5-web-lead' }] })
+    pixel.registrar_evento('diagnostico_descalificado', { meta_eventos: [{ nombre: 'Lead', event_id: 'cc-lead-6-web-lead' }] })
+    pixel.registrar_evento('diagnostico_prueba_tocada', {})
+    pixel.registrar_evento('diagnostico_whatsapp_tocado', {})
+    assert.deepEqual(llamadas, [])
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
+})
+
+test('en ensayo el diagnóstico no manda Lead ni Schedule (el 201 marca la sesión antes de emitir)', async () => {
+  const llamadas = []
+  const storage = almacen()
+  globalThis.window = { fbq: (...args) => llamadas.push(args), location: { search: '' }, localStorage: storage }
+  globalThis.document = {}
+  try {
+    const pixel = await cargar_pixel({ VITE_META_PIXEL_ID: '123456' })
+    assert.equal(pixel.iniciar_pixel(), true)
+    llamadas.length = 0
+    /* Control positivo antes del ensayo: el Lead sale. */
+    pixel.registrar_evento('diagnostico_calificado', { meta_eventos: [{ nombre: 'Lead', event_id: 'cc-lead-7-web-lead' }] })
+    assert.equal(llamadas.length, 1)
+    llamadas.length = 0
+    pixel.marcar_sesion_de_ensayo()
+    pixel.registrar_evento('diagnostico_calificado', { meta_eventos: [{ nombre: 'Lead', event_id: 'cc-lead-8-web-lead' }] })
+    pixel.registrar_evento('diagnostico_turno', { meta_eventos: [{ nombre: 'Schedule', event_id: 'cc-lead-8-web-schedule' }] })
+    assert.deepEqual(llamadas, [])
+    assert.ok(storage.datos.cc_ensayo_hasta)
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
+})

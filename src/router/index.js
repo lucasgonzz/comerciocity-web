@@ -30,6 +30,14 @@ const routes = [
     component: Prueba,
     props: true,
   },
+  /* El diagnóstico de calificación (misión `formulario-calificacion-leads`, 9/12/2026): la página a la
+     que lleva la publicidad de Meta. LAZY a propósito: su texto y su CSS van en un chunk aparte y la Home
+     no suma ni un byte (el grep del build busca «Respondé 6 preguntas» en el chunk de entrada). */
+  {
+    path: '/diagnostico',
+    name: 'Diagnostico',
+    component: () => import('../views/Diagnostico.vue'),
+  },
 ]
 
 const router = createRouter({

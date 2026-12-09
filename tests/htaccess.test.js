@@ -20,9 +20,13 @@ test('se conserva el retiro de service worker como JavaScript sin caché', () =>
   assert.match(worker[1], /Header set Service-Worker-Allowed "\/"/)
 })
 
-test('demo y prueba continúan resolviendo a la SPA antes de las carpetas existentes', () => {
-  const rutas = reglas.indexOf('RewriteRule ^(demo|prueba)/?$ /index.html [L]')
-  assert.ok(rutas >= 0)
+/* Misión formulario-calificacion-leads (CA18): `/diagnostico` se suma a las rutas de la SPA que
+   se resuelven ANTES de mirar si existe una carpeta con ese nombre en el hosting (defensivo). */
+test('demo, prueba y diagnostico continúan resolviendo a la SPA antes de las carpetas existentes', () => {
+  const rutas = reglas.indexOf('RewriteRule ^(demo|prueba|diagnostico)/?$ /index.html [L]')
+  assert.ok(rutas >= 0, 'Falta la regla ^(demo|prueba|diagnostico)/?$ → /index.html')
+  assert.equal(reglas.includes('RewriteRule ^(demo|prueba)/?$ /index.html [L]'), false,
+    'La regla vieja sin diagnostico no debe convivir con la nueva')
   assert.ok(rutas < reglas.indexOf('RewriteCond %{REQUEST_FILENAME} !-d'))
   assert.ok(reglas.includes('RewriteCond %{REQUEST_FILENAME} !-f'))
   assert.ok(reglas.includes('RewriteRule ^ /index.html [L]'))

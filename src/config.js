@@ -44,6 +44,14 @@ export const AGENDA_TURNOS_URL = unir_url(ADMIN_API_BASE, '/landing/agenda/turno
 /** POST: la reserva de la demo (contrato §3 del plan). */
 export const AGENDA_RESERVAS_URL = unir_url(ADMIN_API_BASE, '/landing/agenda/reservas')
 
+/**
+ * Base de la API del diagnóstico de calificación (misión `formulario-calificacion-leads`):
+ * POST el cuestionario (`landing/diagnostico`), y bajo `/{uuid}/turnos` (GET) y `/{uuid}/reserva` (POST)
+ * la videollamada con Lucas. Se arma sobre la misma base del admin que la agenda, así que para probar
+ * contra un admin local alcanza con `VITE_ADMIN_API_BASE`.
+ */
+export const DIAGNOSTICO_URL = unir_url(ADMIN_API_BASE, '/landing/diagnostico')
+
 /* `MOSTRAR_PRECIO` (el interruptor `VITE_MOSTRAR_PRECIO` del bloque de precio) se retiró el
    26/10/2026: Lucas decidió publicar el precio (era la decisión D2 del plan del 13/10/2026) y
    la sección se renderiza siempre. */
