@@ -686,6 +686,7 @@ export default {
 
   mounted() {
     this.montado = true
+    this.precargar_desde_el_diagnostico()
     this.emitir_evento(this.fase === 'armando' ? 'prueba_seguimiento_retomado' : 'prueba_formulario_visto', {})
     solicitar_referencia({ endpoint: WHATSAPP_REFERENCIAS_URL, datos: obtener_atribucion() })
       .then((reference) => {
@@ -699,6 +700,33 @@ export default {
   },
 
   methods: {
+    /**
+     * Si la persona viene del diagnóstico (`/diagnostico`, resultado «tibio»), sus datos de contacto
+     * quedaron en el sessionStorage de esta pestaña: se precargan los campos que siguen vacíos (sin pisar
+     * lo que ya tipeó) y se borran, para que no queden guardados. Nunca tira: sin almacenamiento, no hace nada.
+     * La clave es la misma que `CLAVE_CONTACTO_PRUEBA` de analitica/diagnostico.js; no se importa de ahí
+     * para que el texto del diagnóstico no entre al chunk de esta página (que sí es de la Home).
+     *
+     * @returns {void}
+     */
+    precargar_desde_el_diagnostico() {
+      try {
+        const crudo = window.sessionStorage.getItem('cc_diagnostico_contacto')
+        if (!crudo) {
+          return
+        }
+        window.sessionStorage.removeItem('cc_diagnostico_contacto')
+        const guardado = JSON.parse(crudo) || {}
+        const equivalencias = { nombre: 'nombre', telefono: 'whatsapp', email: 'email', empresa: 'negocio' }
+        Object.keys(equivalencias).forEach((campo) => {
+          const valor = guardado[equivalencias[campo]]
+          if (!this.datos[campo] && typeof valor === 'string') {
+            this.datos[campo] = valor
+          }
+        })
+      } catch (_) { /* Almacenamiento bloqueado o dato corrupto: el formulario queda vacío. */ }
+    },
+
     /**
      * El mismo bus que Home.vue: consola siempre, Meta por meta-pixel.js (sin datos personales).
      *
