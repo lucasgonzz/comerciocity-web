@@ -58,7 +58,7 @@
 				inputmode="tel"
 				enterkeyhint="next"
 				maxlength="30"
-				placeholder="3444 622139"
+				placeholder="11 2345 6789"
 				:aria-invalid="errores.whatsapp ? 'true' : 'false'"
 				:aria-describedby="errores.whatsapp ? 'dg-error-whatsapp' : 'dg-ayuda-whatsapp'"
 				@input="limpiar_error('whatsapp')"
@@ -178,7 +178,7 @@ export default {
 			}
 			if (!normalizar_whatsapp(this.datos.whatsapp)) {
 				errores.whatsapp = String(this.datos.whatsapp || '').trim()
-					? 'Revisá el número: con característica, sin 0 ni 15 (por ejemplo, 3444 622139).'
+					? 'Revisá el número: con característica, sin 0 ni 15 (por ejemplo, 11 2345 6789).'
 					: 'Escribí tu WhatsApp.'
 			}
 			if (String(this.datos.email || '').trim() && !correo_valido(this.datos.email)) {

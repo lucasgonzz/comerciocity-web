@@ -302,6 +302,22 @@ function meet_seguro(url) {
 }
 
 /**
+ * La etiqueta del chip de día en el modo franjas. Acá «Mañana» también es una franja (10 a 13 h),
+ * así que el día de mañana se rotula sólo con su fecha («Jue 10/12») para no confundir.
+ *
+ * @param {string} fecha `YYYY-MM-DD`
+ * @param {string} hoy `YYYY-MM-DD` en la zona de la agenda.
+ * @returns {{titulo: string, detalle: string, accesible: string}}
+ */
+function etiqueta_dia_franjas(fecha, hoy) {
+  const etiqueta = etiqueta_dia(fecha, hoy)
+  if (etiqueta.titulo !== 'Mañana') {
+    return etiqueta
+  }
+  return { titulo: etiqueta.detalle, detalle: '', accesible: etiqueta.accesible.replace(/^Mañana, /, '') }
+}
+
+/**
  * Los días del modo franjas (sin calendario conectado): por cada día sus franjas válidas (mañana / tarde).
  *
  * @param {*} dias
@@ -324,7 +340,7 @@ function normalizar_dias_franjas(dias, hoy) {
       return
     }
     vistos[dia.fecha] = true
-    resultado.push(Object.assign({ fecha: dia.fecha, franjas: franjas }, etiqueta_dia(dia.fecha, hoy)))
+    resultado.push(Object.assign({ fecha: dia.fecha, franjas: franjas }, etiqueta_dia_franjas(dia.fecha, hoy)))
   })
   return resultado.sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1 })
 }
