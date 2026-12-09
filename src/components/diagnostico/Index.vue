@@ -88,7 +88,7 @@
 
 			<p v-if="fase === 'cuestionario'" class="dg-pie">
 				¿Dudas?
-				<a :href="cta_url" target="_blank" rel="noopener noreferrer" @click="emitir_evento('cta_demo_tocado', { desde: 'diagnostico' })">Escribinos por WhatsApp</a>
+				<a :href="cta_url" target="_blank" rel="noopener noreferrer" @click="emitir_evento('diagnostico_whatsapp_tocado', { resultado: 'sin_clasificar' })">Escribinos por WhatsApp</a>
 			</p>
 		</div>
 	</div>
