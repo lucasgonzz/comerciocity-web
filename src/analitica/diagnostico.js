@@ -73,6 +73,51 @@ export function tecla_a_opcion(tecla, cantidad) {
   return indice < cantidad ? indice : null
 }
 
+/**
+ * Aplica una elección al estado de las respuestas SÓLO si viene de la pregunta del paso actual.
+ *
+ * Con la transición «out-in» la pregunta saliente sigue montada unos ms con sus botones y su teclado:
+ * si guardáramos con la clave de la pregunta del paso (la nueva), una elección tardía de la vieja
+ * quedaría en la casilla equivocada y el admin respondería 422. Por eso cada elección viaja con la clave
+ * de la pregunta que la emitió y acá se compara contra la del paso. No muta lo recibido.
+ *
+ * @param {object} respuestas Lo respondido hasta ahora: `{clave: slug}`.
+ * @param {number} paso El paso actual (0 a 5 son preguntas, 6 es el contacto).
+ * @param {{clave: string, valor: string}|null} eleccion Lo que emitió la pregunta.
+ * @returns {{aceptada: boolean, respuestas: object}} `respuestas` es una copia (con la elección si se aceptó).
+ */
+export function aplicar_eleccion(respuestas, paso, eleccion) {
+  const actuales = Object.assign({}, respuestas || {})
+  const clave_del_paso = PREGUNTAS_CLAVES[paso]
+  if (!eleccion || typeof eleccion.valor !== 'string' || eleccion.valor === '' ||
+      !clave_del_paso || eleccion.clave !== clave_del_paso) {
+    return { aceptada: false, respuestas: actuales }
+  }
+  actuales[clave_del_paso] = eleccion.valor
+  return { aceptada: true, respuestas: actuales }
+}
+
+/**
+ * A qué opción va el foco con una flecha. Al entrar a la pregunta el foco está en el título (no en una
+ * opción): la primera flecha tiene que caer en la opción de partida (la elegida o la A) y no saltarla.
+ *
+ * @param {{indice: number, hay_foco: boolean, cantidad: number, tecla: string}} datos
+ *   `indice` es la opción de partida o en foco; `hay_foco` si el foco ya está en una opción.
+ * @returns {number|null} El índice destino, o null si la tecla no es una flecha.
+ */
+export function siguiente_foco(datos) {
+  const { indice, hay_foco, cantidad, tecla } = datos
+  const adelante = tecla === 'ArrowDown' || tecla === 'ArrowRight'
+  const atras = tecla === 'ArrowUp' || tecla === 'ArrowLeft'
+  if (!adelante && !atras) {
+    return null
+  }
+  if (!hay_foco) {
+    return indice
+  }
+  return (indice + (adelante ? 1 : -1) + cantidad) % cantidad
+}
+
 // ---------------------------------------------------------------------------------------
 // Recomendación
 // ---------------------------------------------------------------------------------------

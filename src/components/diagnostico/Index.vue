@@ -55,6 +55,7 @@
 					<Pregunta
 						v-if="fase === 'cuestionario' && pregunta_actual"
 						:key="'pregunta-' + paso"
+						:clave="pregunta_actual.clave"
 						:texto="texto_pregunta"
 						:opciones="pregunta_actual.opciones"
 						:valor="respuestas[pregunta_actual.clave] || ''"
@@ -102,6 +103,7 @@ import { PARA_ARRANCAR_USD_RESPALDO, PREGUNTAS, texto_de_pregunta } from './dato
 import { TIEMPO_RESERVA_MS, pedir_json } from '@/analitica/agenda-demo'
 import { armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/analitica/atribucion-whatsapp'
 import {
+	aplicar_eleccion,
 	armar_body_diagnostico,
 	interpretar_envio,
 	leer_extras_del_navegador,
@@ -234,14 +236,17 @@ export default {
 		/**
 		 * Guarda una respuesta y avanza a los ~250 ms (o enseguida, con «reducir movimiento»).
 		 *
-		 * @param {string} valor El slug elegido.
+		 * @param {{clave: string, valor: string}} eleccion Lo emitido por la pregunta: su clave y el slug elegido.
 		 * @returns {void}
 		 */
-		elegir(valor) {
-			if (!this.pregunta_actual) {
+		elegir(eleccion) {
+			/* Se guarda con la clave de la pregunta que emitió, no con la del paso: una elección tardía de la
+			   pregunta que está saliendo se descarta y no pisa ni salta la pregunta nueva. */
+			const aplicada = aplicar_eleccion(this.respuestas, this.paso, eleccion)
+			if (!aplicada.aceptada) {
 				return
 			}
-			this.respuestas = Object.assign({}, this.respuestas, { [this.pregunta_actual.clave]: valor })
+			this.respuestas = aplicada.respuestas
 			clearTimeout(this.temporizador)
 			const reducido = typeof window !== 'undefined' && window.matchMedia &&
 				window.matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -18,7 +18,7 @@
 				:aria-checked="opcion.valor === valor ? 'true' : 'false'"
 				:tabindex="indice === indice_foco ? 0 : -1"
 				@click="elegir(opcion.valor)"
-				@focus="indice_foco = indice"
+				@focus="al_enfocar(indice)"
 			>
 				<span class="dg-opcion__letra" aria-hidden="true">{{ letras[indice] }}</span>
 				<span class="dg-opcion__texto">{{ opcion.texto }}</span>
@@ -33,7 +33,7 @@
 </template>
 
 <script>
-import { tecla_a_opcion } from '@/analitica/diagnostico'
+import { siguiente_foco, tecla_a_opcion } from '@/analitica/diagnostico'
 
 /** Las letras de las opciones: alcanzan para las seis de la pregunta más larga. */
 const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F']
@@ -42,6 +42,8 @@ export default {
 	name: 'DiagnosticoPregunta',
 
 	props: {
+		/** La clave de esta pregunta: viaja con la elección para que se guarde en SU casilla. */
+		clave: { type: String, required: true },
 		/** El texto de la pregunta, ya con el monto del presupuesto completado. */
 		texto: { type: String, required: true },
 		/** Las opciones: `[{valor, texto}]`. */
@@ -59,6 +61,10 @@ export default {
 			letras: LETRAS,
 			/** Cuál opción está en el orden de tabulación (la elegida, o la primera). */
 			indice_foco: 0,
+			/** Si el foco ya está en una opción (al entrar está en el título: la 1ª flecha va a la A). */
+			foco_en_opcion: false,
+			/** Se activa al elegir / avanzar / volver: la pregunta saliente (aún montada ~220 ms) ignora todo. */
+			bloqueada: false,
 		}
 	},
 
@@ -78,13 +84,29 @@ export default {
 
 	methods: {
 		/**
-		 * Marca una opción como elegida (Index.vue guarda la respuesta y avanza).
+		 * Marca una opción como elegida (Index.vue guarda la respuesta y avanza). Emite la clave de ESTA
+		 * pregunta junto con el valor y se bloquea: mientras sale con la transición no acepta más entradas.
 		 *
 		 * @param {string} valor El slug de la opción.
 		 * @returns {void}
 		 */
 		elegir(valor) {
-			this.$emit('elegir', valor)
+			if (this.bloqueada) {
+				return
+			}
+			this.bloqueada = true
+			this.$emit('elegir', { clave: this.clave, valor: valor })
+		},
+
+		/**
+		 * Anota qué opción tiene el foco (por clic, Tab o flecha).
+		 *
+		 * @param {number} indice
+		 * @returns {void}
+		 */
+		al_enfocar(indice) {
+			this.indice_foco = indice
+			this.foco_en_opcion = true
 		},
 
 		/**
@@ -97,6 +119,7 @@ export default {
 			const total = this.opciones.length
 			const destino = (indice + total) % total
 			this.indice_foco = destino
+			this.foco_en_opcion = true
 			const boton = this.$refs.botones && this.$refs.botones[destino]
 			if (boton) {
 				boton.focus()
@@ -111,6 +134,9 @@ export default {
 		 * @returns {void}
 		 */
 		on_tecla(evento) {
+			if (this.bloqueada) {
+				return
+			}
 			if (evento.ctrlKey || evento.metaKey || evento.altKey) {
 				return
 			}
@@ -123,18 +149,20 @@ export default {
 			if (evento.key === 'Backspace') {
 				if (this.puede_volver) {
 					evento.preventDefault()
+					this.bloqueada = true
 					this.$emit('atras')
 				}
 				return
 			}
-			if (evento.key === 'ArrowDown' || evento.key === 'ArrowRight') {
+			const destino_flecha = siguiente_foco({
+				indice: this.indice_foco,
+				hay_foco: this.foco_en_opcion,
+				cantidad: this.opciones.length,
+				tecla: evento.key,
+			})
+			if (destino_flecha !== null) {
 				evento.preventDefault()
-				this.enfocar(this.indice_foco + 1)
-				return
-			}
-			if (evento.key === 'ArrowUp' || evento.key === 'ArrowLeft') {
-				evento.preventDefault()
-				this.enfocar(this.indice_foco - 1)
+				this.enfocar(destino_flecha)
 				return
 			}
 			if (evento.key === 'Enter') {
@@ -142,6 +170,7 @@ export default {
 				   en cualquier otro lado, Enter sigue con la respuesta que ya estaba elegida. */
 				if (etiqueta !== 'button' && etiqueta !== 'a' && this.valor) {
 					evento.preventDefault()
+					this.bloqueada = true
 					this.$emit('avanzar')
 				}
 				return
