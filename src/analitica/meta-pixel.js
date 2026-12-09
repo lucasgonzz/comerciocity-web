@@ -17,6 +17,13 @@
  *   | `prueba_alta` (201 del alta)          | `Lead` con `eventID` confirmado por el admin |
  *   | `agenda_abierta` (abre el selector)   | `CtaAgenda` (propio), con la sección        |
  *   | `demo_reservada` (201 de la reserva)  | `Lead` / `Schedule` con el `eventID` del admin |
+ *   | `diagnostico_calificado` (201, calificado) | `Lead` con el `eventID` del admin        |
+ *   | `diagnostico_turno` (201 de la reserva con Lucas) | `Schedule` con el `eventID` del admin |
+ *
+ * Diagnóstico de `/diagnostico` (misión `formulario-calificacion-leads`): `Lead` SÓLO cuando el admin
+ * califica al lead (trae `meta_eventos` con el Lead y su id; tibio y descalificado vienen vacíos) y
+ * `Schedule` SÓLO al reservar la videollamada con Lucas. Tibio, descalificado y los clics sueltos de
+ * esa página (prueba, WhatsApp) no tienen nombre en esta tabla: se ignoran, así que no convierten.
  *
  * `Contact` es el evento de conversión por el que optimizaba la campaña (M6b del plan del
  * 13/10/2026); `CtaWhatsApp` es un evento propio que agrega la sección desde la que se tocó,
@@ -199,6 +206,22 @@ export function registrar_evento(nombre, payload) {
         return
       }
       window.fbq('track', evento.nombre, Object.assign({ content_name: 'prueba' }, atribucion), {
+        eventID: evento.event_id,
+      })
+    })
+    return
+  }
+
+  if (nombre === 'diagnostico_calificado' || nombre === 'diagnostico_turno') {
+    /* Cada nombre acepta UN solo tipo de evento y sólo con el id que confirmó el admin: un Lead
+       en el turno o un Schedule en el envío no convierten (y sin id contaría doble contra la CAPI). */
+    const esperado = nombre === 'diagnostico_calificado' ? 'Lead' : 'Schedule'
+    ;(Array.isArray(datos.meta_eventos) ? datos.meta_eventos : []).forEach(function (evento) {
+      if (!evento || evento.nombre !== esperado || typeof evento.event_id !== 'string' ||
+          !/^[A-Za-z0-9_\-.:]{1,120}$/.test(evento.event_id)) {
+        return
+      }
+      window.fbq('track', esperado, Object.assign({ content_name: 'diagnostico' }, atribucion), {
         eventID: evento.event_id,
       })
     })
