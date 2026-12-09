@@ -1,0 +1,713 @@
+/*
+ * La piel de `/diagnostico` (misión `formulario-calificacion-leads`, 9/12/2026).
+ *
+ * Una pregunta por pantalla, opciones como tarjetas con su letra, barra «Paso X de 7» y, en escritorio,
+ * un panel lateral con la promesa. Usa los tokens de marca de la landing (`--demo-*` de experiencia.scss:
+ * azul #0b84f8 → violeta #3a31fc, texto #1c2333, fondo #f8f9fc, Geist) para que se sienta del mismo sitio.
+ * Nada de `landing.css`: esta hoja viaja sólo con el chunk lazy de la ruta.
+ *
+ * Reglas de movimiento (apple-design §11 y §14): sólo se animan `transform` y `opacity`; los colores y
+ * los bordes cambian de golpe. `prefers-reduced-motion` apaga todo al final.
+ * Celular primero (360 px, sin scroll horizontal); cortes en 640 y 1024.
+ */
+
+.dg {
+	--dg-borde: rgba(86, 96, 120, 0.28);
+	--dg-error: #c62828;
+	--dg-ok: #16a34a;
+	--dg-aviso-fondo: #fff4e5;
+	--dg-aviso-texto: #7a3e00;
+	--dg-sombra: 0 1px 2px rgba(16, 24, 40, 0.04), 0 14px 40px -16px rgba(16, 24, 40, 0.16);
+
+	min-height: 100%;
+	display: flex;
+	flex-direction: column;
+	background:
+		radial-gradient(85% 45% at 15% 0%, rgba(11, 132, 248, 0.12), transparent 60%),
+		radial-gradient(70% 40% at 100% 100%, rgba(58, 49, 252, 0.1), transparent 60%),
+		var(--demo-color-fondo);
+}
+
+/* ------------------------------------------------------------------ Panel (promesa) */
+
+/* En teléfono es una franja compacta arriba: la marca y la promesa en dos líneas. */
+.dg-panel {
+	padding: 14px 16px 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.dg-panel__marca {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	line-height: 0;
+}
+
+.dg-panel__logotipo {
+	height: 26px;
+	width: auto;
+}
+
+.dg-panel__promesa {
+	margin: 0;
+	font-size: 0.92rem;
+	line-height: 1.4;
+	color: var(--demo-color-texto-suave);
+	text-wrap: balance;
+}
+
+.dg-panel__puntos {
+	list-style: none;
+	margin: 8px 0 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	font-size: 0.8rem;
+	font-weight: 500;
+	color: var(--demo-color-texto);
+}
+
+.dg-panel__puntos li {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.dg-panel__puntos .bi {
+	color: var(--demo-color-azul);
+}
+
+/* ------------------------------------------------------------------ Columna principal */
+
+.dg-principal {
+	flex: 1 1 auto;
+	width: 100%;
+	max-width: 640px;
+	margin: 0 auto;
+	padding: 10px 16px 32px;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	min-width: 0;
+}
+
+/* Barra de avance: «Atrás» a la izquierda, «Paso X de 7» a la derecha y la barra debajo. */
+.dg-avance {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.dg-avance__texto {
+	margin: 0;
+	text-align: right;
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-atras {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 12px 0 8px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--demo-color-texto);
+	font-size: 0.92rem;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+/* En el primer paso no hay a dónde volver: queda el lugar para que la barra no salte. */
+.dg-atras--oculto {
+	visibility: hidden;
+}
+
+.dg-atras:focus-visible,
+.dg-opcion:focus-visible,
+.dg-chip:focus-visible,
+.dg-boton-secundario:focus-visible,
+.dg-pie a:focus-visible {
+	outline: none;
+	box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--demo-color-azul);
+}
+
+.dg-barra {
+	grid-column: 1 / -1;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(86, 96, 120, 0.16);
+	overflow: hidden;
+}
+
+/* El relleno se estira con `transform` (no con `width`): no hay reflujo. */
+.dg-barra__relleno {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--demo-gradient-marca);
+	transform-origin: left center;
+	transition: transform 300ms ease;
+}
+
+/* El escenario: lo que cambia entre pantallas. Recorta el eje X para que el desplazamiento de la
+   animación no cree scroll horizontal; el relleno deja lugar al anillo de foco. */
+.dg-escenario {
+	margin: -8px;
+	padding: 8px;
+	overflow-x: clip;
+	min-height: 22rem;
+}
+
+/* ------------------------------------------------------------------ Pregunta y opciones */
+
+.dg-pregunta__titulo {
+	margin: 0 0 18px;
+	font-size: clamp(1.45rem, 5.4vw, 2rem);
+	font-weight: 700;
+	line-height: 1.18;
+	letter-spacing: -0.025em;
+	color: var(--demo-color-texto);
+	text-wrap: balance;
+}
+
+.dg-pregunta__titulo:focus {
+	outline: none;
+}
+
+.dg-opciones {
+	display: grid;
+	gap: 10px;
+}
+
+.dg-opcion {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	min-height: 56px;
+	padding: 10px 14px;
+	border: 1.5px solid var(--dg-borde);
+	border-radius: 16px;
+	background: #fff;
+	color: var(--demo-color-texto);
+	font-family: inherit;
+	font-size: 1.02rem;
+	font-weight: 500;
+	line-height: 1.3;
+	text-align: left;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: transform 160ms ease;
+}
+
+.dg-opcion:active {
+	transform: scale(0.985);
+}
+
+@media (hover: hover) {
+	.dg-opcion:hover {
+		border-color: var(--demo-color-azul);
+	}
+}
+
+.dg-opcion--elegida {
+	border-color: var(--demo-color-azul);
+	box-shadow: 0 0 0 1.5px var(--demo-color-azul), 0 12px 28px -18px rgba(11, 132, 248, 0.7);
+	background: #f4f9ff;
+}
+
+/* La letra A, B, C… en un cuadradito, como las teclas que la eligen. */
+.dg-opcion__letra {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 1.5px solid var(--dg-borde);
+	border-radius: 9px;
+	background: #fff;
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-opcion--elegida .dg-opcion__letra {
+	border-color: transparent;
+	background: var(--demo-gradient-marca);
+	color: #fff;
+}
+
+.dg-opcion__texto {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.dg-opcion__tilde {
+	flex: 0 0 auto;
+	color: var(--demo-color-azul);
+	font-size: 1.15rem;
+	opacity: 0;
+	transform: scale(0.6);
+	transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.dg-opcion--elegida .dg-opcion__tilde {
+	opacity: 1;
+	transform: none;
+}
+
+/* La ayuda del teclado sólo tiene sentido donde hay teclado. */
+.dg-pregunta__ayuda {
+	display: none;
+	margin: 14px 0 0;
+	font-size: 0.85rem;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-pregunta__ayuda kbd {
+	padding: 1px 6px;
+	border: 1px solid var(--dg-borde);
+	border-radius: 6px;
+	background: #fff;
+	font-family: inherit;
+	font-size: 0.8rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.dg-pregunta__ayuda {
+		display: block;
+	}
+}
+
+/* ------------------------------------------------------------------ Contacto */
+
+.dg-contacto {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding-bottom: 24px;
+}
+
+.dg-contacto .dg-pregunta__titulo {
+	margin-bottom: 0;
+}
+
+.dg-contacto__bajada {
+	margin: -6px 0 4px;
+	font-size: 0.98rem;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-campo {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.dg-campo__rotulo {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--demo-color-texto);
+}
+
+.dg-campo__opcional {
+	font-weight: 400;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-campo__ayuda {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-campo__error {
+	margin: 0;
+	font-size: 0.88rem;
+	font-weight: 500;
+	color: var(--dg-error);
+}
+
+.dg-input {
+	width: 100%;
+	min-height: 52px;
+	padding: 10px 14px;
+	border: 1.5px solid var(--dg-borde);
+	border-radius: 12px;
+	background: #fff;
+	color: var(--demo-color-texto);
+	font-family: inherit;
+	/* 16 px: por debajo de eso Safari en iPhone hace zoom al enfocar el campo. */
+	font-size: 1rem;
+	line-height: 1.3;
+	/* Que el teclado del celular no deje el botón de abajo fuera de la vista. */
+	scroll-margin-block: 5rem 9rem;
+}
+
+.dg-input:focus {
+	outline: none;
+	border-color: var(--demo-color-azul);
+	box-shadow: 0 0 0 3px rgba(11, 132, 248, 0.22);
+}
+
+.dg-input[aria-invalid='true'] {
+	border-color: var(--dg-error);
+}
+
+/* Honeypot: fuera de la vista (no `display:none`, que algunos bots detectan). */
+.dg-trampa {
+	position: absolute;
+	left: -10000px;
+	top: auto;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.dg-aviso {
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: var(--dg-aviso-fondo);
+	color: var(--dg-aviso-texto);
+	font-size: 0.92rem;
+	line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ Botones */
+
+/* `.demo-boton-marca` (experiencia.scss) pone el degradé, el alto y el radio: acá sólo el ancho. */
+.dg-boton {
+	width: 100%;
+	min-width: 0;
+	margin-top: 6px;
+	text-align: center;
+}
+
+.dg-boton:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+	transform: none;
+}
+
+.dg-boton-secundario {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 52px;
+	padding: 12px 20px;
+	border: 1.5px solid var(--dg-borde);
+	border-radius: 14px;
+	background: #fff;
+	color: var(--demo-color-texto);
+	font-size: 1rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.dg-boton-secundario .bi {
+	color: #1faa59;
+	font-size: 1.15em;
+}
+
+.dg-acciones {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: 18px;
+}
+
+/* ------------------------------------------------------------------ Resultado y turnos */
+
+.dg-resultado {
+	display: flex;
+	flex-direction: column;
+}
+
+.dg-resultado__rotulo {
+	margin: 0 0 8px;
+}
+
+.dg-resultado .dg-pregunta__titulo {
+	margin-bottom: 14px;
+}
+
+.dg-resultado__parrafo {
+	margin: 0 0 10px;
+	font-size: 1.05rem;
+	line-height: 1.55;
+	color: var(--demo-color-texto);
+}
+
+.dg-resultado__cierre {
+	margin: 8px 0 0;
+	font-size: 1.05rem;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--demo-color-texto);
+}
+
+.dg-turnos {
+	margin-top: 22px;
+	padding: 20px 16px;
+	border: 1px solid rgba(11, 132, 248, 0.35);
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: 0 24px 50px -30px rgba(11, 132, 248, 0.6);
+}
+
+.dg-turnos__titulo {
+	margin: 0 0 6px;
+	font-size: 1.2rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+
+.dg-turnos__bajada,
+.dg-turnos__estado {
+	margin: 0 0 14px;
+	font-size: 0.98rem;
+	line-height: 1.45;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-turnos__estado:focus {
+	outline: none;
+}
+
+.dg-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.dg-chip {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 72px;
+	min-height: 48px;
+	padding: 6px 14px;
+	border: 1.5px solid var(--dg-borde);
+	border-radius: 12px;
+	background: #fff;
+	color: var(--demo-color-texto);
+	font-size: 0.98rem;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+	.dg-chip:hover {
+		border-color: var(--demo-color-azul);
+	}
+}
+
+.dg-chip--elegido {
+	border-color: transparent;
+	background: var(--demo-gradient-marca);
+	color: #fff;
+}
+
+.dg-chip__detalle {
+	font-size: 0.78rem;
+	font-weight: 500;
+	opacity: 0.85;
+}
+
+.dg-franja__titulo {
+	margin: 0 0 6px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-turnos__resumen {
+	margin: 4px 0 8px;
+	font-size: 0.98rem;
+}
+
+.dg-confirmacion {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.dg-confirmacion__icono {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: rgba(22, 163, 74, 0.12);
+	color: var(--dg-ok);
+	font-size: 1.3rem;
+}
+
+.dg-confirmacion__titulo {
+	margin: 0;
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.dg-confirmacion__titulo:focus {
+	outline: none;
+}
+
+.dg-confirmacion__texto {
+	margin: 0;
+	color: var(--demo-color-texto-suave);
+}
+
+/* ------------------------------------------------------------------ Pie */
+
+.dg-pie {
+	margin: 4px 0 0;
+	font-size: 0.9rem;
+	text-align: center;
+	color: var(--demo-color-texto-suave);
+}
+
+.dg-pie a {
+	font-weight: 600;
+	border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ Transición entre pantallas */
+
+/* Sólo `transform` y `opacity`. «Adelante» entra desde la derecha; «atrás», desde la izquierda. */
+.dg-paso-adelante-enter-active,
+.dg-paso-adelante-leave-active,
+.dg-paso-atras-enter-active,
+.dg-paso-atras-leave-active {
+	transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.dg-paso-adelante-enter-from,
+.dg-paso-atras-leave-to {
+	opacity: 0;
+	transform: translateX(28px);
+}
+
+.dg-paso-adelante-leave-to,
+.dg-paso-atras-enter-from {
+	opacity: 0;
+	transform: translateX(-28px);
+}
+
+/* ------------------------------------------------------------------ Tablet y escritorio */
+
+@media (min-width: 640px) {
+	.dg-panel {
+		padding: 20px 32px 8px;
+	}
+
+	.dg-principal {
+		padding: 16px 32px 48px;
+	}
+
+	.dg-turnos {
+		padding: 24px;
+	}
+}
+
+/* Escritorio: el panel pasa a la izquierda, fijo, y la pregunta a la derecha. */
+@media (min-width: 1024px) {
+	.dg {
+		display: grid;
+		grid-template-columns: minmax(340px, 38%) minmax(0, 1fr);
+		align-items: start;
+	}
+
+	.dg-panel {
+		position: sticky;
+		top: 0;
+		height: 100dvh;
+		padding: 40px 48px;
+		justify-content: space-between;
+		background:
+			radial-gradient(90% 60% at 0% 0%, rgba(11, 132, 248, 0.16), transparent 65%),
+			radial-gradient(80% 50% at 100% 100%, rgba(58, 49, 252, 0.14), transparent 65%),
+			#fff;
+		border-right: 1px solid rgba(86, 96, 120, 0.16);
+	}
+
+	.dg-panel__logotipo {
+		height: 34px;
+	}
+
+	.dg-panel__cuerpo {
+		margin-bottom: 12vh;
+	}
+
+	.dg-panel__promesa {
+		font-size: clamp(1.7rem, 2.4vw, 2.2rem);
+		font-weight: 700;
+		line-height: 1.18;
+		letter-spacing: -0.025em;
+		color: var(--demo-color-texto);
+	}
+
+	.dg-panel__puntos {
+		flex-direction: column;
+		gap: 14px;
+		margin-top: 32px;
+		font-size: 1.05rem;
+	}
+
+	.dg-panel__puntos .bi {
+		font-size: 1.25rem;
+	}
+
+	.dg-principal {
+		min-height: 100dvh;
+		justify-content: center;
+		padding: 48px 56px;
+	}
+}
+
+/* ------------------------------------------------------------------ Accesibilidad: movimiento reducido */
+
+@media (prefers-reduced-motion: reduce) {
+	.dg-paso-adelante-enter-active,
+	.dg-paso-adelante-leave-active,
+	.dg-paso-atras-enter-active,
+	.dg-paso-atras-leave-active,
+	.dg-barra__relleno,
+	.dg-opcion,
+	.dg-opcion__tilde {
+		transition: none;
+	}
+
+	.dg-paso-adelante-enter-from,
+	.dg-paso-atras-leave-to,
+	.dg-paso-adelante-leave-to,
+	.dg-paso-atras-enter-from {
+		transform: none;
+	}
+
+	.dg-opcion:active {
+		transform: none;
+	}
+}
