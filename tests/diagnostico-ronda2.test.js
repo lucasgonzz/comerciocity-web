@@ -78,7 +78,8 @@ test('ningún evento de src/components/diagnostico/* convierte en Meta salvo dia
     assert.equal(pixel.iniciar_pixel(), true)
     const convierten = []
     for (const nombre of nombres) {
-      if (nombre === 'diagnostico_calificado' || nombre === 'diagnostico_turno') {
+      /* `diagnostico_completo` (SubmitApplication, misión diagnosticos-admin) tiene su propio test. */
+      if (nombre === 'diagnostico_calificado' || nombre === 'diagnostico_turno' || nombre === 'diagnostico_completo') {
         continue
       }
       llamadas.length = 0

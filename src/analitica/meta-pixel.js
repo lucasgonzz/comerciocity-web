@@ -19,11 +19,17 @@
  *   | `demo_reservada` (201 de la reserva)  | `Lead` / `Schedule` con el `eventID` del admin |
  *   | `diagnostico_calificado` (201, calificado) | `Lead` con el `eventID` del admin        |
  *   | `diagnostico_turno` (201 de la reserva con Lucas) | `Schedule` con el `eventID` del admin |
+ *   | `diagnostico_completo` (201, calificado o tibio) | `SubmitApplication` con `eventID` `diag-<uuid>` |
  *
  * Diagnóstico de `/diagnostico` (misión `formulario-calificacion-leads`): `Lead` SÓLO cuando el admin
  * califica al lead (trae `meta_eventos` con el Lead y su id; tibio y descalificado vienen vacíos) y
  * `Schedule` SÓLO al reservar la videollamada con Lucas. Tibio, descalificado y los clics sueltos de
  * esa página (prueba, WhatsApp) no tienen nombre en esta tabla: se ignoran, así que no convierten.
+ *
+ * `SubmitApplication` (misión `diagnosticos-admin`, 10/12/2026): el diagnóstico terminado con resultado
+ * calificado o tibio. Es un evento más arriba del embudo que el `Lead` (con ~USD 100/semana el Lead calificado
+ * da 1-3 eventos por semana y Meta no puede optimizar). El descalificado NO cuenta. Su `eventID` es
+ * `diag-<uuid del cuestionario>` (el uuid lo devuelve el admin en el 201), único por envío.
  *
  * `Contact` es el evento de conversión por el que optimizaba la campaña (M6b del plan del
  * 13/10/2026); `CtaWhatsApp` es un evento propio que agrega la sección desde la que se tocó,
@@ -225,6 +231,22 @@ export function registrar_evento(nombre, payload) {
         eventID: evento.event_id,
       })
     })
+    return
+  }
+
+  if (nombre === 'diagnostico_completo') {
+    /* Sólo calificado o tibio, y sólo con el uuid que devolvió el admin: sin uuid válido no hay eventID
+       estable y el evento no sale (no se inventa un id). El descalificado no convierte. */
+    if ((datos.resultado !== 'calificado' && datos.resultado !== 'tibio') ||
+        typeof datos.uuid !== 'string' || !/^[A-Za-z0-9_\-.:]{1,110}$/.test(datos.uuid)) {
+      return
+    }
+    window.fbq(
+      'track',
+      'SubmitApplication',
+      Object.assign({ content_name: 'diagnostico', resultado: datos.resultado }, atribucion),
+      { eventID: 'diag-' + datos.uuid },
+    )
     return
   }
 
