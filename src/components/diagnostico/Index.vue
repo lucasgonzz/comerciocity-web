@@ -105,6 +105,7 @@ import { armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/
 import {
 	aplicar_eleccion,
 	armar_body_diagnostico,
+	eventos_del_envio,
 	interpretar_envio,
 	leer_extras_del_navegador,
 	leer_para_arrancar_usd,
@@ -332,10 +333,12 @@ export default {
 				this.uuid = r.uuid
 				this.direccion = 'adelante'
 				this.fase = 'resultado'
-				/* Sólo el calificado trae el Lead (r.meta_eventos viene vacío en tibio y descalificado). */
-				if (r.resultado === 'calificado') {
-					this.emitir_evento('diagnostico_calificado', { meta_eventos: r.meta_eventos })
-				}
+				/* Qué sale al píxel lo decide `eventos_del_envio`: calificado y tibio → SubmitApplication, y el
+				   calificado además el Lead (r.meta_eventos viene vacío en tibio y descalificado). Ensayo y
+				   descalificado no emiten nada. */
+				eventos_del_envio(r).forEach((evento) => {
+					this.emitir_evento(evento.nombre, evento.payload)
+				})
 				return
 			}
 			if (r.tipo === 'campos') {

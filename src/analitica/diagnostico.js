@@ -270,6 +270,32 @@ export function interpretar_envio(res) {
   return { tipo: 'error' }
 }
 
+/**
+ * Qué eventos del bus emite la página tras interpretar la respuesta del envío (función pura).
+ *
+ *  - `calificado`: `diagnostico_completo` (→ SubmitApplication) y después `diagnostico_calificado` (→ Lead
+ *    con el id del admin).
+ *  - `tibio`: sólo `diagnostico_completo`.
+ *  - `descalificado`, un ensayo o cualquier respuesta que no sea un envío: nada.
+ *
+ * @param {{tipo: string, uuid?: string, resultado?: string, meta_eventos?: Array, ensayo?: boolean}|null} r
+ *   Salida de `interpretar_envio`.
+ * @returns {Array<{nombre: string, payload: object}>} Los eventos a emitir, en orden.
+ */
+export function eventos_del_envio(r) {
+  if (!r || r.tipo !== 'enviado' || r.ensayo === true) {
+    return []
+  }
+  const eventos = []
+  if (r.resultado === 'calificado' || r.resultado === 'tibio') {
+    eventos.push({ nombre: 'diagnostico_completo', payload: { uuid: r.uuid, resultado: r.resultado } })
+  }
+  if (r.resultado === 'calificado') {
+    eventos.push({ nombre: 'diagnostico_calificado', payload: { meta_eventos: r.meta_eventos } })
+  }
+  return eventos
+}
+
 // ---------------------------------------------------------------------------------------
 // Turnos y reserva con Lucas (C2 y C3)
 // ---------------------------------------------------------------------------------------
