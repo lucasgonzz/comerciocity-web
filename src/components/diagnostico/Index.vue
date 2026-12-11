@@ -80,7 +80,6 @@
 						:resultado="resultado"
 						:uuid="uuid"
 						:respuestas="respuestas"
-						:contacto="contacto"
 						:cta_url="cta_url"
 						@evento="emitir_evento"
 					/>

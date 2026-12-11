@@ -24,9 +24,6 @@ export const VERSION_CUESTIONARIO = 'v1'
 /** Los tres resultados que puede devolver el admin. */
 export const RESULTADOS = ['calificado', 'tibio', 'descalificado']
 
-/** Dónde se guardan los datos de contacto para precargar el alta de la prueba (sólo esta pestaña). */
-export const CLAVE_CONTACTO_PRUEBA = 'cc_diagnostico_contacto'
-
 /** Formato de las cookies `_fbp` / `_fbc` que acepta el admin. */
 const RE_COOKIE_META = /^fb\.\d\.\d+\.[A-Za-z0-9_\-.]+$/
 /** Un `event_id` de Meta válido: el mismo criterio que `meta-pixel.js`. */
@@ -498,7 +495,7 @@ export function interpretar_reserva_reunion(res, hoy) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Navegador: cookies de Meta, URL de origen y contacto para la prueba
+// Navegador: cookies de Meta y URL de origen
 // ---------------------------------------------------------------------------------------
 
 /**
@@ -520,27 +517,5 @@ export function leer_extras_del_navegador() {
     fbp: leer_cookie_meta(cookies, '_fbp'),
     fbc: leer_cookie_meta(cookies, '_fbc'),
     event_source_url: url_de_origen(window.location),
-  }
-}
-
-/**
- * Deja el contacto en el `sessionStorage` de esta pestaña para que el alta de la prueba gratuita (`/prueba`)
- * lo precargue (lo lee y borra `Prueba.vue`). Nunca tira: con el almacenamiento bloqueado no pasa nada.
- *
- * @param {{nombre?: string, negocio?: string, whatsapp?: string, email?: string}} contacto
- * @returns {boolean} true si quedó guardado.
- */
-export function guardar_contacto_para_la_prueba(contacto) {
-  const c = contacto || {}
-  try {
-    window.sessionStorage.setItem(CLAVE_CONTACTO_PRUEBA, JSON.stringify({
-      nombre: limpiar_texto(c.nombre),
-      negocio: limpiar_texto(c.negocio),
-      whatsapp: String(c.whatsapp || '').trim(),
-      email: String(c.email || '').trim(),
-    }))
-    return true
-  } catch (_) {
-    return false
   }
 }
