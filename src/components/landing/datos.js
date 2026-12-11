@@ -383,7 +383,7 @@ export const AGENTES = [
 /**
  * La implementación asistida: servicio de pago único en pesos (única vía de carga: desde el 02/12/2026 no hay implementación gratis), que NO es parte de las mensualidades.
  * Desde el 03/12/2026 (misión `embudo-prueba-y-reunion-lucas`) la landing NO publica un precio por producto ni un combo: muestra
- * sólo «Para arrancar: $X» (no reembolsable) y dice que el total depende de lo que necesite el negocio y se ve en la reunión.
+ * sólo «Inversión mínima: USD N (hoy $X)» (no reembolsable) y dice que el total depende de lo que necesite el negocio y se ve en la reunión.
  * 🔴 Lo que se promete es lo que dictó Lucas, sin restricciones agregadas: no inventar topes ni letra chica.
  */
 export const IMPLEMENTACION = {
