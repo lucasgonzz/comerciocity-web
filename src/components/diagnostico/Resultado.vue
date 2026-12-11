@@ -2,7 +2,7 @@
 	<!-- La pantalla de resultado. Siempre devuelve algo útil (qué conviene ordenar primero) y después
 	     cambia lo que sigue según el resultado que CALCULÓ EL ADMIN (esta web no clasifica):
 	       · calificado:   elegir día y hora de una videollamada con Lucas (TurnosReunion).
-	       · tibio:        la prueba gratuita de 7 días con los datos ya cargados, o WhatsApp.
+	       · tibio:        el aviso de que Lucas lo contacta, y el botón de WhatsApp.
 	       · descalificado: el link a comerciocity.com para conocer más. -->
 	<section class="dg-resultado" aria-labelledby="dg-resultado-titulo">
 		<p class="demo-rotulo dg-resultado__rotulo">Tu diagnóstico</p>
@@ -20,12 +20,8 @@
 			@whatsapp="$emit('evento', 'diagnostico_whatsapp_tocado', { resultado: resultado })"
 		/>
 
-		<!-- Tibio: prueba gratuita o WhatsApp. -->
+		<!-- Tibio: WhatsApp. -->
 		<div v-else-if="resultado === 'tibio'" class="dg-acciones">
-			<router-link to="/prueba" class="demo-boton-marca dg-boton" @click="ir_a_la_prueba">
-				<i class="bi bi-rocket-takeoff" aria-hidden="true"></i>
-				<span>Probalo 7 días gratis</span>
-			</router-link>
 			<a
 				class="dg-boton-secundario"
 				:href="cta_url"
@@ -50,7 +46,7 @@
 
 <script>
 import { CIERRES } from './datos'
-import { guardar_contacto_para_la_prueba, recomendacion_para } from '@/analitica/diagnostico'
+import { recomendacion_para } from '@/analitica/diagnostico'
 import TurnosReunion from './TurnosReunion.vue'
 
 export default {
@@ -65,8 +61,6 @@ export default {
 		uuid: { type: String, required: true },
 		/** Las seis respuestas: de ahí sale la recomendación. */
 		respuestas: { type: Object, required: true },
-		/** Los datos de contacto: se pasan a la prueba gratuita para no pedirlos otra vez. */
-		contacto: { type: Object, required: true },
 		/** El link de WhatsApp (con la referencia de la campaña). */
 		cta_url: { type: String, required: true },
 	},
@@ -89,18 +83,6 @@ export default {
 		if (this.$refs.titulo) {
 			this.$refs.titulo.focus({ preventScroll: true })
 		}
-	},
-
-	methods: {
-		/**
-		 * Antes de pasar a `/prueba`: deja el contacto en esta pestaña para que el alta lo precargue.
-		 *
-		 * @returns {void}
-		 */
-		ir_a_la_prueba() {
-			guardar_contacto_para_la_prueba(this.contacto)
-			this.$emit('evento', 'diagnostico_prueba_tocada', { resultado: this.resultado })
-		},
 	},
 }
 </script>

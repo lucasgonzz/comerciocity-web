@@ -147,6 +147,6 @@ export const LINEAS_DE_ORGANIZACION = {
 /** La frase de cierre de la pantalla de resultado, según el resultado que calculó el admin. */
 export const CIERRES = {
   calificado: 'Elegí un horario y lo vemos juntos con Lucas en una videollamada.',
-  tibio: 'Probalo 7 días gratis con tus datos o escribinos por WhatsApp.',
+  tibio: 'Te vamos a escribir por WhatsApp para ver tu caso.',
   descalificado: 'Si querés conocer más, en comerciocity.com tenés cómo funciona y los precios.',
 }
