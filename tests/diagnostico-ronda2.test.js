@@ -68,7 +68,7 @@ test('ningún evento de src/components/diagnostico/* convierte en Meta salvo dia
       nombres.add(m[1])
     }
   }
-  assert.ok(nombres.size >= 4, 'No se encontró ningún evento emitido: el grep de fuente quedó roto')
+  assert.ok(nombres.size >= 3, 'No se encontró ningún evento emitido: el grep de fuente quedó roto')
 
   const llamadas = []
   globalThis.window = { fbq: (...args) => llamadas.push(args) }

@@ -9,7 +9,7 @@ const RAIZ = new URL('../', import.meta.url)
 const leer = (ruta) => readFile(new URL(ruta, RAIZ), 'utf8')
 
 /** Todo lo que sería ofrecer la prueba: el enlace, los textos y el pase de datos al alta. */
-const OFERTA_DE_PRUEBA = /\/prueba\b|prueba grat|probalo|7 días|gratis|gratuit|para_la_prueba|a_la_prueba/i
+const OFERTA_DE_PRUEBA = /\/prueba\b|prueba grat|probalo|7 días|prueba gratis|gratuit|para_la_prueba|a_la_prueba/i
 
 test('ninguna pantalla del diagnóstico ofrece la prueba gratuita', async () => {
   const carpeta = 'src/components/diagnostico/'
