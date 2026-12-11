@@ -35,3 +35,20 @@ test('el tibio conserva el botón de WhatsApp como única acción', async () => 
   assert.match(bloque[0], /Hablar por WhatsApp/)
   assert.doesNotMatch(bloque[0], /router-link/)
 })
+
+test('el WhatsApp del diagnóstico precarga que completó el diagnóstico y conserva la referencia', async () => {
+  const { armar_url_whatsapp, TEXTO_CTA, TEXTO_CTA_DIAGNOSTICO } = await import('../src/analitica/atribucion-whatsapp.js')
+  assert.equal(TEXTO_CTA_DIAGNOSTICO, 'Hola, completé el diagnóstico de ComercioCity')
+  const texto = (url) => new URL(url).searchParams.get('text')
+  const referencia = 'a'.repeat(32)
+  assert.equal(texto(armar_url_whatsapp('', TEXTO_CTA_DIAGNOSTICO)), TEXTO_CTA_DIAGNOSTICO)
+  assert.equal(texto(armar_url_whatsapp(referencia, TEXTO_CTA_DIAGNOSTICO)), TEXTO_CTA_DIAGNOSTICO + ' [CC:' + referencia + ']')
+  /* El resto de la web no cambia. */
+  assert.equal(texto(armar_url_whatsapp(referencia)), TEXTO_CTA + ' [CC:' + referencia + ']')
+
+  /* Los dos armados del link del diagnóstico (el inicial y el que llega con la referencia) usan su texto. */
+  const index = await leer('src/components/diagnostico/Index.vue')
+  const armados = index.match(/armar_url_whatsapp\([^)]*\)/g) || []
+  assert.equal(armados.length, 2)
+  armados.forEach((armado) => assert.match(armado, /TEXTO_CTA_DIAGNOSTICO/))
+})
