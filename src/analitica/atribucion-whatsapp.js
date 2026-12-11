@@ -2,6 +2,9 @@
 export const CLAVE_ATRIBUCION = 'cc_atribucion_v2'
 export const TTL_ATRIBUCION = 7 * 24 * 60 * 60 * 1000
 export const TEXTO_CTA = 'Hola, quiero probar ComercioCity'
+/* El de /diagnostico: ahí no se ofrece la prueba (Lucas, 11/12/2026). El admin une la visita por la
+   referencia `[CC:…]`, no por la frase. */
+export const TEXTO_CTA_DIAGNOSTICO = 'Hola, completé el diagnóstico de ComercioCity'
 const IDS = ['campaign_id', 'adset_id', 'ad_id']
 const TEXTOS = ['campaign_name', 'adset_name', 'ad_name', 'utm_source', 'utm_medium',
   'utm_campaign', 'utm_content', 'utm_term', 'fbclid']
@@ -49,9 +52,9 @@ export function obtener_atribucion() {
   return Object.assign({}, atribucion_visita)
 }
 
-export function armar_url_whatsapp(reference) {
+export function armar_url_whatsapp(reference, texto = TEXTO_CTA) {
   const marcador = /^[a-f0-9]{32}$/.test(reference || '') ? ' [CC:' + reference + ']' : ''
-  return 'https://wa.me/543444544199?text=' + encodeURIComponent(TEXTO_CTA + marcador)
+  return 'https://wa.me/543444544199?text=' + encodeURIComponent(texto + marcador)
 }
 
 /** Sólo devuelve referencias persistidas y vigentes. Nunca espera en el gesto del visitante. */
