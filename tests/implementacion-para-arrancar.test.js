@@ -62,7 +62,7 @@ test('el bloque de implementación no muestra precio por producto, combo ni «la
   const fuente = await leer('src/components/landing/Precios.vue')
   const bloque = fuente.slice(fuente.indexOf('<!-- 3. Implementación -->'), fuente.indexOf('<div class="lnd-precios__accion">'))
   assert.ok(bloque.length > 100, 'no se encontró el bloque de implementación')
-  assert.match(bloque, /Para arrancar/)
+  assert.match(bloque, /Inversión mínima/)
   assert.match(bloque, /implementacion\.para_arrancar/)
   assert.match(bloque, /El total de la implementación depende de lo que necesite tu negocio: lo vemos juntos en la reunión\./)
   assert.doesNotMatch(bloque, /por producto/)

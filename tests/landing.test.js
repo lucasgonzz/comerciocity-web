@@ -81,8 +81,11 @@ test('lo que la página afirma no promete lo que no está verificado', () => {
   assert.doesNotMatch(NEGOCIOS_QUE_LO_USAN, /\d/)
   /* El asistente no espera confirmación en todo (modo Resuelto y Directo, manual_sistema/ia/asistente.md). */
   assert.doesNotMatch(JSON.stringify(PREGUNTAS), /no se registra nada|nada se registra/)
+  /* «Mercado Libre» se admite sólo en la tarjeta de la tienda; en las demás partes, preguntas y antes/ahora, no. */
+  const sin_tienda = JSON.stringify({ PREGUNTAS, PARTES: PARTES.filter((parte) => parte.clave !== 'tienda'), ANTES_AHORA })
+  assert.doesNotMatch(sin_tienda, /Mercado Libre/, 'Mercado Libre va sólo en la tarjeta de la tienda (PARTES), no en las preguntas, gestión, agentes ni el antes/ahora')
+  /* «una persona» queda prohibido en todo, tarjeta de la tienda incluida. */
   const todo = JSON.stringify({ PREGUNTAS, PARTES, ANTES_AHORA })
-  assert.doesNotMatch(todo, /Mercado Libre/, 'Mercado Libre no se habilita a clientes nuevos (posicionamiento)')
   assert.doesNotMatch(todo, /una persona/, 'Martín es el soporte; la página no dice que es una persona')
   PREGUNTAS.forEach((p) => {
     assert.ok(p.pregunta.endsWith('?'), p.clave)
@@ -268,7 +271,8 @@ test('CA9: no queda ningún «USD» en la landing montada ni en sus datos', asyn
   assert.ok(archivos.length > 12)
   for (const archivo of archivos) {
     const fuente = await readFile(new URL(archivo, carpeta), 'utf8')
-    assert.doesNotMatch(fuente, /USD/, archivo + ' todavía dice USD')
+    /* Excepción del 11/12/2026 (Lucas): la «Inversión mínima: USD N» de Precios.vue es la única mención admitida. */
+    assert.doesNotMatch(fuente.split('Inversión mínima: USD').join(''), /USD/, archivo + ' todavía dice USD')
   }
   const respuesta = PREGUNTAS.find((p) => p.clave === 'cargar').respuesta
   assert.match(respuesta, /pago único/i)

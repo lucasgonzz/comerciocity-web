@@ -1,7 +1,7 @@
 <template>
   <!-- Lo que cuesta (oferta vigente v2 del 26/11/2026, todo en pesos y precio final, sin IVA). Tres bloques: 1) el sistema de
        gestión, con sus tres mensualidades por operaciones (en el teléfono, carrusel horizontal con puntos; desde 768 px,
-       grilla); 2) «Sumale»: la tienda online y los agentes de IA; 3) la implementación asistida, de pago único (sólo «para arrancar»: sin precio por producto ni combo).
+       grilla); 2) «Sumale»: la tienda online y los agentes de IA; 3) la implementación asistida, de pago único (sólo «inversión mínima»: sin precio por producto ni combo).
        La cifra grande de cada mensualidad es la del descuento de los primeros 3 meses y se dice así al lado del monto.
 
        Las cifras vienen del admin (`GET landing/precios`, fuente única): al montarse se piden y, si responden bien, se usan;
@@ -57,7 +57,7 @@
           <p class="lnd-oferta__rotulo">Tienda online</p>
           <h3>Tu local abierto las 24 horas</h3>
           <p class="lnd-oferta__monto">{{ formatear(tienda.mensual) }} <span>por mes</span></p>
-          <p>Con tus mismos precios y tu mismo stock, sin cargar nada dos veces.</p>
+          <p>Con tus mismos precios y tu mismo stock, sin cargar nada dos veces. Y publicás en Mercado Libre desde el mismo sistema.</p>
         </article>
         <article class="lnd-oferta__item">
           <p class="lnd-oferta__rotulo">Agentes de IA</p>
@@ -77,7 +77,7 @@
       <article class="lnd-oferta__item lnd-oferta__item--opcional lnd-impl">
         <!-- Decisión del 03/12/2026: sólo con cuánto se arranca y que el total se ve en la reunión. -->
         <div class="lnd-impl__montos">
-          <p class="lnd-oferta__monto">Para arrancar: {{ formatear(implementacion.para_arrancar) }} <span>{{ implementacion.pago.toLowerCase() }} · no reembolsable</span></p>
+          <p class="lnd-oferta__monto">Inversión mínima: USD {{ implementacion.para_arrancar_usd }} <span>(hoy {{ formatear(implementacion.para_arrancar) }}) · {{ implementacion.pago.toLowerCase() }} · no reembolsable</span></p>
           <p class="lnd-impl__anticipo">El total de la implementación depende de lo que necesite tu negocio: lo vemos juntos en la reunión.</p>
         </div>
         <ul>
