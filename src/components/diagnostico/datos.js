@@ -71,7 +71,7 @@ export const PREGUNTAS = [
   {
     clave: 'presupuesto',
     /* El monto lo completa `texto_de_pregunta` con el que informa el admin. */
-    texto: 'La puesta en marcha arranca en USD ' + MARCA_MONTO + ' más una mensualidad. ¿Está dentro de lo que pensás invertir?',
+    texto: 'La inversión mínima es de USD ' + MARCA_MONTO + ', más una mensualidad. ¿Está dentro de lo que pensás invertir?',
     opciones: [
       { valor: 'si', texto: 'Sí' },
       { valor: 'ver_que_incluye', texto: 'Necesito ver qué incluye' },

@@ -104,7 +104,7 @@ export const RESENAS_GOOGLE = [
 /**
  * Las tres partes. Fuente: posicionamiento §1 (gestión, ARCA, cuentas corrientes, listas de
  * proveedores), el bloque de la tienda propia (mismos precios y stock) y el de los agentes.
- * 🔴 Mercado Libre NO va en la tienda: el posicionamiento dice que hoy no se habilita a clientes nuevos.
+ * Mercado Libre SÍ va en la tienda: desde el 11/12/2026 (decisión de Lucas) se publica desde el mismo sistema, también a clientes nuevos.
  */
 export const PARTES = [
   {
@@ -119,7 +119,7 @@ export const PARTES = [
     etiqueta: 'Tienda online',
     color: 'naranja',
     titulo: 'Tu local abierto las 24 horas',
-    texto: 'Con tus mismos precios y tu mismo stock, sin cargar nada dos veces.',
+    texto: 'Con tus mismos precios y tu mismo stock, sin cargar nada dos veces. Y publicás en Mercado Libre desde el mismo sistema.',
   },
   {
     clave: 'agentes',
@@ -145,7 +145,7 @@ export const PARTES = [
  *   - cuentas_corrientes → vender/cuenta-corriente-y-cobros.md y compras/cuenta-corriente-de-proveedores.md (pago de varias
  *     compras juntas con un solo recibo; los recordatorios de cobro por WhatsApp REQUIEREN el paquete Agentes de IA).
  *   - reportes → reportes/los-reportes.md (Estado de Resultados, Gráficos de ingresos, gastos y sucursales, Tesorería).
- * Nada de Mercado Libre (no se habilita a clientes nuevos). Si una viñeta deja de ser cierta, se saca.
+ * Mercado Libre no es una de estas cinco (va en la tarjeta de la tienda; Lucas, 11/12/2026). Si una viñeta deja de ser cierta, se saca.
  */
 export const FUNCIONES = [
   {
@@ -389,6 +389,8 @@ export const AGENTES = [
 export const IMPLEMENTACION = {
   /** Con cuánto se arranca, en pesos (al dólar de referencia de la oferta). Respaldo de `implementaciones.para_arrancar` del admin. */
   para_arrancar: 628400,
+  /** Lo mismo en dólares (la «inversión mínima»); respaldo de `implementaciones.para_arrancar_usd` del admin. */
+  para_arrancar_usd: 400,
   /** Sólo para compatibilidad con el contrato anterior (ya no se muestran): precio por producto. */
   precio: 628400,
   /** Sólo para compatibilidad con el contrato anterior (ya no se muestran): las tres juntas, con el descuento ya aplicado. */
@@ -479,6 +481,8 @@ export function precios_desde_admin(contrato) {
       /* «Para arrancar» sale del admin; si el endpoint todavía no lo trae (versión anterior) o viene vacío (null = se usa un
          porcentaje), queda el respaldo. Un monto de 0 tampoco sirve para mostrar. */
       para_arrancar: numero(impl.para_arrancar) && impl.para_arrancar > 0 ? impl.para_arrancar : IMPLEMENTACION.para_arrancar,
+      /* «Inversión mínima» en dólares: del admin si es un número > 0; si falta o no sirve, 400. */
+      para_arrancar_usd: numero(impl.para_arrancar_usd) && impl.para_arrancar_usd > 0 ? impl.para_arrancar_usd : IMPLEMENTACION.para_arrancar_usd,
       precio: primero.precio,
       las_tres: numero(tres_juntos.precio) ? tres_juntos.precio : IMPLEMENTACION.las_tres,
       descuento: numero(tres_juntos.descuento_porcentaje) ? tres_juntos.descuento_porcentaje : IMPLEMENTACION.descuento,
