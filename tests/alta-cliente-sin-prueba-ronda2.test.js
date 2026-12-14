@@ -25,7 +25,7 @@ test('RONDA2-1: los botones de WhatsApp de /prueba llevan un texto propio sin «
   assert.equal(TEXTO_CTA, 'Hola, quiero probar ComercioCity', 'el texto del resto de la landing no cambia')
 })
 
-test('RONDA2-2: alta.html se genera del index.html real con meta neutros y og:url /prueba', async () => {
+test('RONDA2-2: alta.html se genera del index.html real con meta neutros y og:url /instalacion', async () => {
   const { generar_alta_html } = await import('../scripts/generar-alta-html.js')
   const index = await leer('index.html')
   const alta = generar_alta_html(index)
@@ -33,7 +33,7 @@ test('RONDA2-2: alta.html se genera del index.html real con meta neutros y og:ur
   const metas = metas_de(alta).split('\n').filter((linea) => !/og:url|rel="canonical"/.test(linea)).join('\n')
   assert.doesNotMatch(metas, /gratis|7 días|prueba|prob[aá]/i, 'los meta de alta.html todavía hablan de prueba')
   assert.match(alta, /<title>Creá tu sistema ComercioCity<\/title>/)
-  assert.match(alta, /<meta property="og:url" content="https:\/\/comerciocity\.com\/prueba" \/>/)
+  assert.match(alta, /<meta property="og:url" content="https:\/\/comerciocity\.com\/instalacion" \/>/)
   assert.match(alta, /og:title" content="Creá tu sistema ComercioCity"/)
   assert.match(alta, /twitter:title" content="Creá tu sistema ComercioCity"/)
   assert.equal((alta.match(/Completá tus datos y elegí cómo trabaja tu negocio: en unos minutos tenés tu sistema ComercioCity listo para empezar\./g) || []).length, 3)
