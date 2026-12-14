@@ -10,6 +10,11 @@
   RewriteEngine On
   RewriteBase /
   RewriteRule ^index\.html$ - [L]
+  RewriteRule ^alta\.html$ - [L]
+  # /prueba (y /prueba/<uuid>) es el alta de un cliente nuevo: se sirve alta.html, que es index.html con la vista previa
+  # del link (title, description, og:*) neutra. WhatsApp no corre JavaScript y lee esos meta del html. Va ANTES de la
+  # regla de las rutas exactas de abajo, que sigue atendiendo /demo y /diagnostico.
+  RewriteRule ^prueba(/.*)?$ /alta.html [L]
   # /demo, /prueba y /diagnostico son rutas de la SPA, pero en este hosting existen carpetas con esos nombres (los sistemas de
   # demo y de prueba anteriores, con api/ y spa/): sin esta regla Apache sirve la carpeta (403) y no la landing.
   # /diagnostico se suma por las dudas (hoy no hay carpeta con ese nombre). Solo las rutas exactas; /prueba/<uuid> no es una carpeta y ya cae en la SPA por la regla de abajo.
