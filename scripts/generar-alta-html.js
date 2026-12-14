@@ -5,7 +5,7 @@
  * `comerciocity.com/prueba` sale de los meta de `index.html` (que ofrecen «probalo 7 días gratis»).
  * `/prueba` es ahora el alta de un cliente nuevo y no puede decir eso. Este plugin copia el
  * `dist/index.html` ya construido (con sus scripts y estilos) cambiando sólo los meta de la vista
- * previa; Apache sirve esa copia en `/prueba` (ver `public/.htaccess`). El resto de las rutas sigue
+ * previa; Apache sirve esa copia en `/instalacion` y `/prueba` (ver `public/.htaccess`). El resto de las rutas sigue
  * con `index.html`.
  *
  * Si algún meta esperado no está en `index.html`, se tira un error y el build FALLA: nunca se
@@ -18,7 +18,8 @@ import { resolve } from 'node:path'
 export const TITULO_ALTA = 'Creá tu sistema ComercioCity'
 export const DESCRIPCION_ALTA =
   'Completá tus datos y elegí cómo trabaja tu negocio: en unos minutos tenés tu sistema ComercioCity listo para empezar.'
-export const URL_ALTA = 'https://comerciocity.com/prueba'
+/* Desde la ronda 3 (14/12/2026) la URL que se reparte es /instalacion; /prueba sigue sirviendo el mismo alta.html. */
+export const URL_ALTA = 'https://comerciocity.com/instalacion'
 
 /**
  * Reemplaza en un html la primera etiqueta que cumple `patron` por `nueva`; si no la encuentra, tira

@@ -330,7 +330,7 @@
           <span class="prueba__estado-icono" aria-hidden="true"><i class="bi bi-question-lg"></i></span>
           <p ref="foco_estado" class="prueba__estado-titulo" tabindex="-1">No encontramos este sistema.</p>
           <p class="prueba__estado-texto">Puede que el link esté incompleto. Podés crear tu sistema de nuevo o escribirnos.</p>
-          <router-link to="/prueba" class="demo-boton-marca prueba__estado-boton" @click="volver_al_formulario">
+          <router-link :to="ruta_base_alta" class="demo-boton-marca prueba__estado-boton" @click="volver_al_formulario">
             <span>Crear mi sistema</span>
             <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </router-link>
@@ -600,6 +600,27 @@ export default {
   },
 
   computed: {
+    /**
+     * Nombre de la ruta del alta por la que entró el visitante: `Instalacion` si abrió /instalacion y
+     * `Prueba` en cualquier otro caso (/prueba, que sigue vivo por los links ya repartidos). Así la
+     * navegación propia (después del alta, «volver al formulario») queda en la misma base que el visitante
+     * ya tenía en la barra, sin mandarlo a otra URL.
+     *
+     * @returns {string}
+     */
+    nombre_ruta_alta() {
+      return this.$route && this.$route.name === 'Instalacion' ? 'Instalacion' : 'Prueba'
+    },
+
+    /**
+     * Ruta base (sin uuid) del alta, para los enlaces propios: «Crear mi sistema» de «no encontrada».
+     *
+     * @returns {string}
+     */
+    ruta_base_alta() {
+      return this.nombre_ruta_alta === 'Instalacion' ? '/instalacion' : '/prueba'
+    },
+
     /** @returns {string} */
     estado_actual() {
       return this.estado ? this.estado.estado : 'creando'
@@ -696,7 +717,7 @@ export default {
   },
 
   watch: {
-    /** Cambió la ruta (p.ej. de `/prueba` a `/prueba/<uuid>` después del 201, o al revés). */
+    /** Cambió la ruta (p.ej. de `/instalacion` a `/instalacion/<uuid>`, o de `/prueba` a `/prueba/<uuid>` después del 201, o al revés). */
     uuid(valor) {
       if (uuid_valido(valor)) {
         if (valor !== this.uuid_actual) {
@@ -886,7 +907,7 @@ export default {
         this.seguir(r.uuid)
         /* La uuid a la URL: recargar o volver retoma el seguimiento. */
         if (this.$route && this.$route.params.uuid !== r.uuid) {
-          this.$router.replace({ name: 'Prueba', params: { uuid: r.uuid } })
+          this.$router.replace({ name: this.nombre_ruta_alta, params: { uuid: r.uuid } })
         }
         return
       }
@@ -1015,7 +1036,7 @@ export default {
       this.aviso = ''
       this.abierto_en = Date.now()
       if (this.$route && this.$route.params.uuid) {
-        this.$router.replace({ name: 'Prueba', params: {} })
+        this.$router.replace({ name: this.nombre_ruta_alta, params: {} })
       }
       this.$nextTick(() => {
         const campo = this.$refs.campo_telefono

@@ -30,6 +30,16 @@ const routes = [
     component: Prueba,
     props: true,
   },
+  /* La MISMA página de alta, en `/instalacion` (Lucas, 14/12/2026: es la URL que se reparte). Es un registro
+     aparte (nombre `Instalacion`) y no un alias para que la vista sepa por dónde entró el visitante y
+     mantenga esa misma base en sus redirecciones internas. `/prueba` sigue vivo: hay links y correos del
+     admin ya repartidos que apuntan a `/prueba/<uuid>`. */
+  {
+    path: '/instalacion/:uuid?',
+    name: 'Instalacion',
+    component: Prueba,
+    props: true,
+  },
   /* El diagnóstico de calificación (misión `formulario-calificacion-leads`, 9/12/2026): la página a la
      que lleva la publicidad de Meta. LAZY a propósito: su texto y su CSS van en un chunk aparte y la Home
      no suma ni un byte (el grep del build busca «Respondé 6 preguntas» en el chunk de entrada). */

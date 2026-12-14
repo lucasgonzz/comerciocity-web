@@ -17,6 +17,10 @@
   # carpeta real /prueba del hosting tiene api/ y spa/ (/prueba/api/..., /prueba/spa/...) y no se puede capturar.
   RewriteRule ^prueba/?$ /alta.html [L]
   RewriteRule ^prueba/[0-9a-fA-F-]{36}/?$ /alta.html [L]
+  # /instalacion (ronda 3, 14/12/2026) es la misma página de alta con la URL que se reparte ahora: mismas dos reglas, mismo alta.html.
+  # Verificado en el hosting que no existe una carpeta real /instalacion; igual se acota a estas dos rutas por prolijidad.
+  RewriteRule ^instalacion/?$ /alta.html [L]
+  RewriteRule ^instalacion/[0-9a-fA-F-]{36}/?$ /alta.html [L]
   # /demo, /prueba y /diagnostico son rutas de la SPA, pero en este hosting existen carpetas con esos nombres (los sistemas de
   # demo y de prueba anteriores, con api/ y spa/): sin esta regla Apache sirve la carpeta (403) y no la landing.
   # /diagnostico se suma por las dudas (hoy no hay carpeta con ese nombre). Solo las rutas exactas; /prueba/<uuid> no es una carpeta y ya cae en la SPA por la regla de abajo.
