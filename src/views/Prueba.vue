@@ -508,7 +508,7 @@ import {
 } from '@/analitica/prueba'
 import { PISO_ABIERTO_MS, leer_cookie_meta, pedir_json, unir_url, url_de_origen } from '@/analitica/agenda-demo'
 import { registrar_evento, marcar_sesion_de_ensayo } from '@/analitica/meta-pixel'
-import { armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/analitica/atribucion-whatsapp'
+import { TEXTO_CTA_ALTA, armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/analitica/atribucion-whatsapp'
 import { ADMIN_API_BASE, WHATSAPP_REFERENCIAS_URL } from '@/config'
 import LOGOTIPO from '@/assets/marca/logotipo-comerciocity-oscuro.png'
 import '@/assets/scss/experiencia.scss'
@@ -563,7 +563,7 @@ export default {
       preguntas: PREGUNTAS_CONFIGURACION,
       titulo_anterior: '',
       anio: new Date().getFullYear(),
-      cta_url: armar_url_whatsapp(),
+      cta_url: armar_url_whatsapp('', TEXTO_CTA_ALTA),
       montado: false,
       /** 'formulario' | 'armando' */
       fase: 'formulario',
@@ -722,7 +722,7 @@ export default {
     this.emitir_evento(this.fase === 'armando' ? 'prueba_seguimiento_retomado' : 'prueba_formulario_visto', {})
     solicitar_referencia({ endpoint: WHATSAPP_REFERENCIAS_URL, datos: obtener_atribucion() })
       .then((reference) => {
-        if (reference && this.montado) this.cta_url = armar_url_whatsapp(reference)
+        if (reference && this.montado) this.cta_url = armar_url_whatsapp(reference, TEXTO_CTA_ALTA)
       })
   },
 
