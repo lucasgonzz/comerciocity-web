@@ -48,12 +48,26 @@ test('RONDA2-3: si falta un meta, no se genera un alta.html a medias', async () 
   assert.throws(() => generar_alta_html(index.replace(/<title>[\s\S]*?<\/title>/, '')), /title/)
 })
 
-test('RONDA2-4: Apache sirve alta.html en /prueba, antes de la regla existente', async () => {
+test('RONDA2-4: Apache sirve alta.html sólo en /prueba y /prueba/<uuid>, antes de la regla existente', async () => {
   const reglas = await leer('public/.htaccess')
-  const alta = reglas.indexOf('RewriteRule ^prueba(/.*)?$ /alta.html [L]')
+  /* Las reglas hacia alta.html, con su patrón (Apache lo evalúa sobre la ruta sin la barra inicial). */
+  const hacia_alta = [...reglas.matchAll(/^\s*RewriteRule (\^prueba\S*) \/alta\.html \[L\]/gm)]
+  assert.ok(hacia_alta.length >= 1, 'Falta la regla de /prueba hacia alta.html')
+  const patrones = hacia_alta.map((m) => new RegExp(m[1]))
+  const sirve_alta = (ruta) => patrones.some((re) => re.test(ruta))
+  const uuid = '3f2b8c1e-9d4a-4e7b-8a61-0c5d2e9f7a13'
+  assert.equal(sirve_alta('prueba'), true)
+  assert.equal(sirve_alta('prueba/'), true)
+  assert.equal(sirve_alta('prueba/' + uuid), true)
+  assert.equal(sirve_alta('prueba/' + uuid + '/'), true)
+  /* La carpeta real /prueba del hosting tiene api/ y spa/: no se pueden capturar. */
+  assert.equal(sirve_alta('prueba/api/x'), false)
+  assert.equal(sirve_alta('prueba/spa/index.html'), false)
+  assert.equal(sirve_alta('prueba/' + uuid + '/extra'), false)
+  assert.equal(sirve_alta('pruebas'), false)
+  const primera = Math.min(...hacia_alta.map((m) => m.index))
   const exacta = reglas.indexOf('RewriteRule ^(demo|prueba|diagnostico)/?$ /index.html [L]')
-  assert.ok(alta >= 0, 'Falta la regla de /prueba hacia alta.html')
-  assert.ok(alta < exacta, 'La regla de alta.html tiene que ir antes de la de las rutas exactas')
+  assert.ok(primera < exacta, 'Las reglas de alta.html tienen que ir antes de la de las rutas exactas')
   assert.ok(reglas.includes('RewriteRule ^alta\\.html$ - [L]'), 'alta.html tiene que quedar exceptuado como index.html')
 })
 
