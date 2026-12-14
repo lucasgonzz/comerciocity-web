@@ -1,6 +1,8 @@
 /**
- * El alta de la prueba gratuita de 7 días desde la landing (misión `prueba-precios-landing`,
- * programa «Prueba gratuita de 7 días», 3/11/2026): todo lo que se puede decidir sin DOM ni Vue.
+ * El alta de un cliente nuevo desde la landing (misión `prueba-precios-landing`, programa «Prueba
+ * gratuita de 7 días», 3/11/2026; misión `alta-cliente-sin-prueba`, 14/12/2026: la página ya no habla
+ * de prueba, es el alta de quien compró o está en una demo con Lucas): todo lo que se puede decidir
+ * sin DOM ni Vue.
  *
  * La página (`views/Prueba.vue`) es la cara; acá vive la cuenta: la validación y normalización
  * de los datos, el body que viaja al admin (contrato C6 del plan del programa), la interpretación
@@ -10,8 +12,12 @@
  * El contrato C6, en corto:
  *
  *   POST {admin}/landing/prueba/alta
- *     body  { nombre, telefono, email, empresa, password, rubro?, atribucion?, utm_*?, fbp?, fbc?,
- *             event_source_url?, sitio_web (honeypot, vacío), abierto_hace_ms }
+ *     body  { nombre, telefono, email, empresa, password, rubro?, configuracion?, atribucion?, utm_*?,
+ *             fbp?, fbc?, event_source_url?, sitio_web (honeypot, vacío), abierto_hace_ms }
+ *           `configuracion` (misión alta-cliente-sin-prueba): { ventas_en_dolares, iva_incluido,
+ *           cuentas_corrientes, depositos, produccion, fecha_de_entrega, redondear_centenas }, todos
+ *           booleanos. Es opcional: sin ella el admin usa los valores por defecto. Un valor que no es
+ *           booleano da 422 con la clave `configuracion.<clave>`.
  *     201   { uuid, meta_eventos?: [{ nombre, event_id }], ensayo?: boolean }
  *           `ensayo: true` (misión ensayos-sin-eventos-meta, 13/11/2026): el admin reconoció un ENSAYO
  *           (correo de la lista de ensayos o cliente marcado). La página no dispara ningún evento del
@@ -92,7 +98,7 @@ const RE_EVENT_ID = /^[A-Za-z0-9_\-.:]{1,120}$/
 export const ETAPAS_VISUALES = [
   { clave: 'direccion', icono: 'bi-globe2', texto: 'Reservando la dirección de tu sistema', umbral: 15 },
   { clave: 'datos', icono: 'bi-hdd-stack', texto: 'Creando tu espacio de datos', umbral: 35 },
-  { clave: 'catalogo', icono: 'bi-box-seam', texto: 'Cargando productos de ejemplo de tu rubro', umbral: 55 },
+  { clave: 'catalogo', icono: 'bi-box-seam', texto: 'Preparando el catálogo de tu rubro', umbral: 55 },
   { clave: 'tienda', icono: 'bi-bag-check', texto: 'Armando tu tienda online', umbral: 70 },
   { clave: 'agentes', icono: 'bi-stars', texto: 'Encendiendo los agentes de IA', umbral: 85 },
   { clave: 'acceso', icono: 'bi-shield-check', texto: 'Asegurando tu acceso', umbral: 100 },
@@ -111,14 +117,52 @@ export const MODULOS_ESCENA = [
 ]
 
 /**
- * El texto del video de bienvenida (guion §4b de `00-precios-contagram-y-guion.md`), para el
- * recuadro que ocupa el lugar del video mientras el admin no manda `video_url`.
+ * El texto de bienvenida de Lucas, para la carta que acompaña mientras se arma el sistema. Desde la
+ * misión alta-cliente-sin-prueba la página no muestra el video de espera (hablaba de la prueba
+ * gratuita): este guion es lo único que se ve en ese lugar.
  */
 export const GUION_BIENVENIDA = [
-  'Hola, soy Lucas, fundador de ComercioCity. Esto que estás viendo es el sistema completo, el mismo que usan nuestros clientes: con la tienda online y los agentes de inteligencia artificial andando. Lo tenés gratis siete días para que lo pruebes con tu negocio de verdad.',
-  'Los productos que ves son de ejemplo de tu rubro. Si querés tus productos, precios y fotos cargados, la implementación la hacemos nosotros, con pago único (USD 400): migramos y limpiamos tu información y tu catálogo completo, y cargamos las fotos disponibles. Martín te cuenta cómo es.',
-  'Martín te va a escribir en un rato por el número de soporte; preguntale lo que necesites. Y antes de que termine la prueba te llama Tomás, de nuestro equipo, para ver cómo seguimos. Bienvenido.',
+  'Hola, soy Lucas, fundador de ComercioCity. Lo que se está armando es tu sistema completo, el mismo que usan todos nuestros clientes, con la tienda online y los agentes de inteligencia artificial andando.',
+  'Lo dejamos configurado según lo que nos contaste de tu negocio, para que puedas empezar a vender, cargar tu stock y atender a tus clientes desde hoy.',
+  'Martín, de soporte, te va a escribir por WhatsApp en un rato: preguntale lo que necesites para arrancar. Bienvenido a ComercioCity.',
 ]
+
+/**
+ * Las preguntas de configuración inicial que se le hacen a quien crea su sistema, en el orden en
+ * que se muestran. `clave` es la del contrato C6 (`configuracion.<clave>`), `defecto` lo que vale si
+ * no responde (igual a `POR_DEFECTO` de `ConfiguracionDelAlta` en admin-api). Todas son Sí / No.
+ */
+export const PREGUNTAS_CONFIGURACION = [
+  { clave: 'ventas_en_dolares', pregunta: '¿Vendés en dólares?', ayuda: 'Para elegir la moneda de cada venta.', defecto: false },
+  { clave: 'iva_incluido', pregunta: '¿Los precios que cargás ya incluyen IVA?', ayuda: 'Así el sistema calcula bien el precio final.', defecto: false },
+  { clave: 'cuentas_corrientes', pregunta: '¿Les vendés a tus clientes en cuenta corriente?', ayuda: 'Para anotar lo que te quedan debiendo y cobrarlo después.', defecto: true },
+  { clave: 'depositos', pregunta: '¿Manejás más de un depósito o sucursal?', ayuda: 'Para llevar el stock de cada uno y pasar mercadería entre ellos.', defecto: false },
+  { clave: 'produccion', pregunta: '¿Fabricás o armás productos?', ayuda: 'Para cargar recetas y descontar los insumos al producir.', defecto: false },
+  { clave: 'fecha_de_entrega', pregunta: '¿Hacés entregas o repartos con fecha?', ayuda: 'Para anotar en cada venta cuándo se entrega.', defecto: false },
+  { clave: 'redondear_centenas', pregunta: '¿Redondeás los precios a la centena al vender?', ayuda: 'Los precios en Vender se redondean a la centena.', defecto: false },
+]
+
+/** Las respuestas por defecto, `{clave: valor}`, para precargar el formulario. */
+export const CONFIGURACION_POR_DEFECTO = PREGUNTAS_CONFIGURACION.reduce(function (acumulado, pregunta) {
+  acumulado[pregunta.clave] = pregunta.defecto
+  return acumulado
+}, {})
+
+/**
+ * Deja la configuración con las siete claves conocidas: un valor que es booleano se respeta; cualquier
+ * otra cosa vuelve al valor por defecto, y las claves desconocidas se descartan.
+ *
+ * @param {*} configuracion Lo que haya en el formulario.
+ * @returns {Object<string, boolean>}
+ */
+export function normalizar_configuracion(configuracion) {
+  const c = configuracion && typeof configuracion === 'object' ? configuracion : {}
+  const normalizada = {}
+  PREGUNTAS_CONFIGURACION.forEach(function (pregunta) {
+    normalizada[pregunta.clave] = typeof c[pregunta.clave] === 'boolean' ? c[pregunta.clave] : pregunta.defecto
+  })
+  return normalizada
+}
 
 // ---------------------------------------------------------------------------------------
 // Validación de los datos
@@ -179,6 +223,27 @@ export function validar_alta(datos) {
   return errores
 }
 
+/**
+ * Los errores del formulario completo: los de `validar_alta` más la repetición de la contraseña
+ * (que es sólo de la página: nunca viaja al admin). Se chequea siempre, tenga o no error la
+ * contraseña misma.
+ *
+ * @param {object} datos Los mismos que `validar_alta` más `password_repetida`.
+ * @returns {Object<string, string>}
+ */
+export function validar_formulario(datos) {
+  const d = datos || {}
+  const errores = validar_alta(d)
+  const password = String(d.password === undefined || d.password === null ? '' : d.password)
+  const repetida = String(d.password_repetida === undefined || d.password_repetida === null ? '' : d.password_repetida)
+  if (!repetida) {
+    errores.password_repetida = 'Repetí la contraseña.'
+  } else if (repetida !== password) {
+    errores.password_repetida = 'Las contraseñas no coinciden.'
+  }
+  return errores
+}
+
 // ---------------------------------------------------------------------------------------
 // El body del alta
 // ---------------------------------------------------------------------------------------
@@ -195,6 +260,7 @@ export function validar_alta(datos) {
  * @param {string} datos.empresa
  * @param {string} datos.password Tal cual: ni se recorta ni se normaliza.
  * @param {string} [datos.rubro]
+ * @param {object} [datos.configuracion] Las siete respuestas Sí/No; sin ella no viaja la clave.
  * @param {object} [datos.atribucion] `obtener_atribucion()`.
  * @param {string|null} [datos.fbp]
  * @param {string|null} [datos.fbc]
@@ -219,6 +285,10 @@ export function armar_body_alta(datos) {
   }
   if (d.rubro && SLUGS_RUBRO.indexOf(d.rubro) !== -1) {
     body.rubro = d.rubro
+  }
+  /* La configuración viaja normalizada (siete booleanos); `password_repetida` nunca viaja. */
+  if (d.configuracion && typeof d.configuracion === 'object') {
+    body.configuracion = normalizar_configuracion(d.configuracion)
   }
 
   /* Filtrar solo utm_* perdía los IDs del anuncio y fbclid antes de llegar al admin. */
@@ -247,10 +317,10 @@ export function armar_body_alta(datos) {
 // Interpretación de las respuestas
 // ---------------------------------------------------------------------------------------
 
-/** Mensajes de respaldo si el 409 no trae `mensaje` (el del admin manda). */
+/** Los mensajes del 409. La página muestra siempre estos (no el `mensaje` del admin). */
 export const MENSAJES_409 = {
   ya_es_cliente: 'Este WhatsApp ya es de un cliente de ComercioCity. Escribinos y te ayudamos a entrar.',
-  ya_tiene_prueba: 'Ya hay una prueba creada con este WhatsApp. Revisá tu correo o escribinos y seguimos desde ahí.',
+  ya_tiene_prueba: 'Ese WhatsApp ya tiene un sistema creado. Revisá tu correo o escribinos y seguimos desde ahí.',
   telefono_invalido: 'Revisá el número: tiene que ser un celular argentino, con característica, sin 0 ni 15.',
 }
 
@@ -263,6 +333,22 @@ const CAMPO_DEL_FORMULARIO = {
   empresa: 'empresa',
   password: 'password',
   rubro: 'rubro',
+}
+
+/** Las claves del admin que empiezan con este prefijo (`configuracion.depositos`) van al campo `configuracion`. */
+const PREFIJO_CONFIGURACION = 'configuracion'
+
+/**
+ * El campo del formulario al que va un error del admin, o undefined si no se conoce.
+ *
+ * @param {string} campo Clave del error del admin.
+ * @returns {string|undefined}
+ */
+function campo_del_formulario(campo) {
+  if (campo.indexOf(PREFIJO_CONFIGURACION) === 0) {
+    return PREFIJO_CONFIGURACION
+  }
+  return CAMPO_DEL_FORMULARIO[campo]
 }
 
 /**
@@ -333,7 +419,7 @@ export function interpretar_alta(status, cuerpo) {
       : (c.errors && typeof c.errors === 'object' ? c.errors : null)
     if (lista) {
       Object.keys(lista).forEach(function (campo) {
-        const destino = CAMPO_DEL_FORMULARIO[campo]
+        const destino = campo_del_formulario(campo)
         const valor = lista[campo]
         const texto = Array.isArray(valor) ? valor[0] : valor
         if (destino && !errores[destino] && typeof texto === 'string' && texto) {
@@ -489,7 +575,7 @@ export function reproductor_de_video(url) {
 const ETAPAS_MOCK = [
   [0, 'Reservando tu dirección'],
   [0.15, 'Creando tu base de datos'],
-  [0.35, 'Cargando los productos de ejemplo'],
+  [0.35, 'Preparando el catálogo'],
   [0.55, 'Armando tu tienda online'],
   [0.7, 'Encendiendo los agentes de IA'],
   [0.85, 'Asegurando la conexión'],
@@ -543,7 +629,7 @@ export function crear_mock(opciones) {
     if (/000001$/.test(telefono)) return respuesta(409, { code: 'ya_tiene_prueba' })
     if (/000002$/.test(telefono)) return respuesta(409, { code: 'telefono_invalido' })
     if (email.indexOf('422@') === 0) {
-      return respuesta(422, { errores: { email: ['Ese correo ya tiene una prueba.'], empresa: ['Ya existe un negocio con ese nombre.'] } })
+      return respuesta(422, { errores: { email: ['Ese correo ya tiene un sistema creado.'], empresa: ['Ya existe un negocio con ese nombre.'] } })
     }
     if (email.indexOf('429@') === 0) return respuesta(429, {})
     if (email.indexOf('503@') === 0) return respuesta(503, {})
