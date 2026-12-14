@@ -1,13 +1,16 @@
 <template>
-  <!-- El alta de la prueba gratuita de 7 días (programa «Prueba gratuita de 7 días», misión
-       `prueba-precios-landing`, 3/11/2026). Dos fases en la misma página:
+  <!-- El alta de un cliente nuevo (misión `prueba-precios-landing`, 3/11/2026; misión
+       `alta-cliente-sin-prueba`, 14/12/2026: Lucas pasa esta página a quien compró o está en una demo,
+       así que no habla de prueba, de demo ni de precios). Dos fases en la misma página:
 
-         1. El formulario: nombre, WhatsApp, correo, negocio, contraseña y rubro (opcional).
-            Al confirmar, `POST landing/prueba/alta` del admin (contrato C6 en analitica/prueba.js).
+         1. El formulario: nombre, WhatsApp, correo, negocio, contraseña (dos veces), rubro (opcional)
+            y siete preguntas de configuración Sí/No. Al confirmar, `POST landing/prueba/alta` del
+            admin (contrato C6 en analitica/prueba.js).
          2. «Estamos armando tu sistema»: la página consulta `GET landing/prueba/{uuid}/estado`
             cada 3 s y dibuja el avance (una ventana del sistema que se va encendiendo, la barra,
             las etapas), con el video de bienvenida de Lucas al lado. Con `lista`, el botón «Entrar
-            a mi sistema»; con `fallida`, el WhatsApp de soporte.
+            a mi sistema»; con `fallida`, el WhatsApp de soporte. Junto al avance va siempre la carta de
+            Lucas (no el video de espera: hablaba de la prueba gratuita).
 
        La uuid viaja en la URL (`/prueba/<uuid>`): recargar, o volver desde el correo, retoma el
        seguimiento sin pedir nada de nuevo.
@@ -44,38 +47,29 @@
       <!-- ============================== 1. El formulario ============================== -->
       <section v-if="fase === 'formulario'" class="prueba__alta">
         <div class="prueba__copy">
-          <p class="demo-rotulo">Prueba gratis, 7 días</p>
-          <h1 class="prueba__titulo">Probá ComercioCity con tu negocio de verdad.</h1>
+          <p class="demo-rotulo">Tu sistema ComercioCity</p>
+          <h1 class="prueba__titulo">Creá tu sistema ComercioCity.</h1>
           <p class="prueba__bajada">
-            Te armamos tu propio sistema en unos minutos, con la tienda online y los agentes de IA
-            andando. Sin turno y sin tarjeta.
+            Completá tus datos y elegí cómo trabaja tu negocio: en unos minutos tenés tu sistema listo para empezar, con la tienda online y los agentes de IA.
           </p>
           <ul class="prueba__puntos">
-            <li>
-              <i class="bi bi-gift" aria-hidden="true"></i>
-              <span>Probar el sistema es gratis.</span>
-            </li>
-            <li>
-              <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
-              <span>
-                Tu sistema arranca con datos de ejemplo de tu rubro. Si querés tus productos, precios y fotos
-                cargados, la implementación la hacemos nosotros (USD 400, pago único): escribile a Martín por
-                WhatsApp y te cuenta.
-              </span>
-            </li>
             <li>
               <i class="bi bi-grid-1x2" aria-hidden="true"></i>
               <span>Entrás al sistema completo: ventas, stock, cuentas corrientes, ARCA, tienda y agentes.</span>
             </li>
             <li>
-              <i class="bi bi-telephone" aria-hidden="true"></i>
-              <span>Antes de que termine, te llama alguien del equipo para ver cómo seguimos.</span>
+              <i class="bi bi-sliders" aria-hidden="true"></i>
+              <span>Queda configurado según cómo trabaja tu negocio.</span>
+            </li>
+            <li>
+              <i class="bi bi-whatsapp" aria-hidden="true"></i>
+              <span>Martín, de soporte, te escribe por WhatsApp para ayudarte a arrancar.</span>
             </li>
           </ul>
         </div>
 
-        <!-- 409: ya es cliente o ya tiene una prueba. Reemplaza al formulario; el mensaje es del
-             admin (o el de respaldo de prueba.js). -->
+        <!-- 409: ya es cliente o ya tiene un sistema creado. Reemplaza al formulario; el mensaje es
+             siempre el propio de prueba.js (`MENSAJES_409`), no el que mande el admin. -->
         <div v-if="bloqueo" class="prueba__tarjeta prueba__estado" role="alert">
           <span class="prueba__estado-icono" aria-hidden="true"><i class="bi bi-info-lg"></i></span>
           <p ref="foco_estado" class="prueba__estado-titulo" tabindex="-1">{{ bloqueo.mensaje }}</p>
@@ -94,12 +88,12 @@
             <span>Escribinos por WhatsApp</span>
           </a>
           <button type="button" class="prueba__secundario" @click="volver_al_formulario">
-            Probar con otro número
+            Usar otro número
           </button>
         </div>
 
         <form v-else class="prueba__tarjeta prueba__form" novalidate @submit.prevent="enviar">
-          <h2 class="prueba__form-titulo">Creá tu sistema</h2>
+          <h2 class="prueba__form-titulo">Tus datos</h2>
           <p class="prueba__form-bajada">Con estos datos entrás en el momento.</p>
 
           <div class="prueba__campo">
@@ -204,7 +198,7 @@
                 :aria-invalid="errores.password ? 'true' : 'false'"
                 :aria-describedby="'prueba-ayuda-password' + (errores.password ? ' prueba-error-password' : '')"
                 @blur="revisar('password')"
-                @input="revisar_si_hay_error('password')"
+                @input="revisar_si_hay_error('password'); revisar_si_hay_error('password_repetida')"
               />
               <button
                 type="button"
@@ -218,6 +212,29 @@
             </div>
             <p id="prueba-ayuda-password" class="prueba__ayuda">Al menos 8 caracteres. Nada más.</p>
             <p v-if="errores.password" id="prueba-error-password" class="prueba__error">{{ errores.password }}</p>
+          </div>
+
+          <!-- La misma contraseña otra vez (sólo se valida acá: nunca viaja al admin). El botón del
+               ojo de arriba muestra u oculta las dos. -->
+          <div class="prueba__campo">
+            <label for="prueba-password-repetida" class="prueba__rotulo">Repetí la contraseña</label>
+            <input
+              id="prueba-password-repetida"
+              ref="campo_password_repetida"
+              v-model="datos.password_repetida"
+              class="prueba__input"
+              :type="ver_password ? 'text' : 'password'"
+              name="new-password-repeat"
+              autocomplete="new-password"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="120"
+              :aria-invalid="errores.password_repetida ? 'true' : 'false'"
+              :aria-describedby="errores.password_repetida ? 'prueba-error-password-repetida' : null"
+              @blur="revisar('password_repetida')"
+              @input="revisar_si_hay_error('password_repetida')"
+            />
+            <p v-if="errores.password_repetida" id="prueba-error-password-repetida" class="prueba__error">{{ errores.password_repetida }}</p>
           </div>
 
           <div class="prueba__campo">
@@ -237,9 +254,35 @@
               <option value="">Elegí tu rubro</option>
               <option v-for="rubro in rubros" :key="rubro.slug" :value="rubro.slug">{{ rubro.nombre }}</option>
             </select>
-            <p id="prueba-ayuda-rubro" class="prueba__ayuda">Para cargarte productos de ejemplo parecidos a los tuyos.</p>
+            <p id="prueba-ayuda-rubro" class="prueba__ayuda">Para preparar tu sistema con lo típico de tu rubro.</p>
             <p v-if="errores.rubro" id="prueba-error-rubro" class="prueba__error">{{ errores.rubro }}</p>
           </div>
+
+          <!-- Cómo trabaja el negocio: siete preguntas Sí/No (PREGUNTAS_CONFIGURACION) que viajan en
+               `configuracion` y dejan el sistema configurado desde el primer día. -->
+          <fieldset class="prueba__config">
+            <legend class="prueba__rotulo">Cómo trabaja tu negocio</legend>
+            <p class="prueba__ayuda">
+              Con esto dejamos tu sistema configurado desde el primer día. Si después necesitás cambiar algo, nos escribís.
+            </p>
+            <div v-for="pregunta in preguntas" :key="pregunta.clave" class="prueba__pregunta">
+              <div class="prueba__pregunta-texto">
+                <span :id="'prueba-pregunta-' + pregunta.clave" class="prueba__pregunta-titulo">{{ pregunta.pregunta }}</span>
+                <span class="prueba__ayuda">{{ pregunta.ayuda }}</span>
+              </div>
+              <div class="prueba__segmentos" role="radiogroup" :aria-labelledby="'prueba-pregunta-' + pregunta.clave">
+                <label class="prueba__segmento">
+                  <input v-model="datos.configuracion[pregunta.clave]" type="radio" :name="'config-' + pregunta.clave" :value="true" />
+                  <span>Sí</span>
+                </label>
+                <label class="prueba__segmento">
+                  <input v-model="datos.configuracion[pregunta.clave]" type="radio" :name="'config-' + pregunta.clave" :value="false" />
+                  <span>No</span>
+                </label>
+              </div>
+            </div>
+            <p v-if="errores.configuracion" id="prueba-error-configuracion" class="prueba__error">{{ errores.configuracion }}</p>
+          </fieldset>
 
           <!-- Honeypot: un humano no lo ve ni lo oye, y el tab no pasa por acá. Si viene con
                algo, el admin responde 422 (mismo anti-bot que la agenda).
@@ -275,8 +318,7 @@
             <span>{{ enviando ? 'Creando tu sistema…' : 'Crear mi sistema' }}</span>
           </button>
           <p class="prueba__legal">
-            Al crear tu sistema aceptás que te escribamos por WhatsApp y por correo durante la
-            prueba. Sin tarjeta: si no seguís, no pagás nada.
+            Al crear tu sistema aceptás que te escribamos por WhatsApp y por correo para ayudarte a empezar.
           </p>
         </form>
       </section>
@@ -286,10 +328,10 @@
         <!-- Uuid que el admin no conoce (link viejo, o pegado mal). -->
         <div v-if="no_encontrada" class="prueba__tarjeta prueba__estado prueba__estado--suelto" role="alert">
           <span class="prueba__estado-icono" aria-hidden="true"><i class="bi bi-question-lg"></i></span>
-          <p ref="foco_estado" class="prueba__estado-titulo" tabindex="-1">No encontramos esta prueba.</p>
-          <p class="prueba__estado-texto">Puede que el link esté incompleto. Podés empezar una prueba nueva o escribirnos.</p>
+          <p ref="foco_estado" class="prueba__estado-titulo" tabindex="-1">No encontramos este sistema.</p>
+          <p class="prueba__estado-texto">Puede que el link esté incompleto. Podés crear tu sistema de nuevo o escribirnos.</p>
           <router-link to="/prueba" class="demo-boton-marca prueba__estado-boton" @click="volver_al_formulario">
-            <span>Empezar mi prueba</span>
+            <span>Crear mi sistema</span>
             <i class="bi bi-arrow-right" aria-hidden="true"></i>
           </router-link>
           <a class="prueba__secundario" :href="cta_url" target="_blank" rel="noopener noreferrer" @click="on_whatsapp">
@@ -419,33 +461,14 @@
               <p v-if="aviso_estado" class="prueba__aviso prueba__aviso--estado" role="status">{{ aviso_estado }}</p>
             </div>
 
-            <!-- El video de bienvenida de Lucas, o su texto mientras el video no exista. -->
+            <!-- La carta de Lucas, siempre. El video de espera del admin ya no se muestra: su subtítulo
+                 habla de la prueba gratuita de siete días. -->
             <aside class="prueba__video-bloque">
               <p class="prueba__video-rotulo">
                 <i class="bi bi-play-circle" aria-hidden="true"></i>
-                <span>{{ estado_actual === 'creando' ? 'Mientras tanto, un mensaje de Lucas' : 'Un mensaje de Lucas' }}</span>
+                <span>Un mensaje de Lucas</span>
               </p>
-              <div v-if="reproductor" class="prueba__video">
-                <iframe
-                  v-if="reproductor.tipo !== 'archivo'"
-                  :src="reproductor.src"
-                  title="Bienvenida a tu prueba de ComercioCity"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowfullscreen
-                  loading="lazy"
-                ></iframe>
-                <video
-                  v-else
-                  :src="reproductor.src"
-                  controls
-                  playsinline
-                  preload="metadata"
-                  aria-label="Bienvenida a tu prueba de ComercioCity"
-                ></video>
-              </div>
-              <!-- Sin `video_url` todavía: el guion, como una carta. Cuando Lucas grabe el video,
-                   el admin manda la URL y esto desaparece solo. -->
-              <blockquote v-else class="prueba__carta">
+              <blockquote class="prueba__carta">
                 <p v-for="(parrafo, i) in guion" :key="i">{{ parrafo }}</p>
                 <footer>Lucas González, fundador de ComercioCity</footer>
               </blockquote>
@@ -464,11 +487,14 @@
 
 <script>
 import {
+  CONFIGURACION_POR_DEFECTO,
   ETAPAS_VISUALES,
   FALLOS_SEGUIDOS_PARA_AVISAR,
   GUION_BIENVENIDA,
   INTERVALO_ESTADO_MS,
+  MENSAJES_409,
   MODULOS_ESCENA,
+  PREGUNTAS_CONFIGURACION,
   RUBROS_PRUEBA,
   TIEMPO_ALTA_MS,
   TIEMPO_ESTADO_MS,
@@ -477,13 +503,12 @@ import {
   etapas_hechas,
   interpretar_alta,
   interpretar_estado,
-  reproductor_de_video,
   uuid_valido,
-  validar_alta,
+  validar_formulario,
 } from '@/analitica/prueba'
 import { PISO_ABIERTO_MS, leer_cookie_meta, pedir_json, unir_url, url_de_origen } from '@/analitica/agenda-demo'
 import { registrar_evento, marcar_sesion_de_ensayo } from '@/analitica/meta-pixel'
-import { armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/analitica/atribucion-whatsapp'
+import { TEXTO_CTA_ALTA, armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/analitica/atribucion-whatsapp'
 import { ADMIN_API_BASE, WHATSAPP_REFERENCIAS_URL } from '@/config'
 import LOGOTIPO from '@/assets/marca/logotipo-comerciocity-oscuro.png'
 import '@/assets/scss/experiencia.scss'
@@ -507,16 +532,16 @@ const FETCHER = MOCK
 
 /** Avisos generales del formulario. Los de cada campo vienen de prueba.js. */
 const AVISOS = {
-  red: 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo, o escribinos por WhatsApp.',
+  red: 'No pudimos conectarnos. Revisá tu conexión e intentá de nuevo, o escribinos por WhatsApp.',
   tiempo: 'Está tardando más de lo normal. Puede que tu sistema se haya creado igual: fijate en tu correo en unos minutos, o escribinos por WhatsApp.',
-  invalida: 'No pudimos crear tu sistema. Revisá los datos y probá de nuevo, o escribinos por WhatsApp.',
-  limite: 'Hiciste varios intentos seguidos. Esperá unos minutos y probá de nuevo, o escribinos por WhatsApp.',
-  reintentar: 'Ahora mismo tenemos mucho movimiento. Probá de nuevo en unos segundos.',
-  error: 'Algo falló de nuestro lado. Probá de nuevo en un rato o escribinos por WhatsApp.',
+  invalida: 'No pudimos crear tu sistema. Revisá los datos e intentá de nuevo, o escribinos por WhatsApp.',
+  limite: 'Hiciste varios intentos seguidos. Esperá unos minutos e intentá de nuevo, o escribinos por WhatsApp.',
+  reintentar: 'Ahora mismo tenemos mucho movimiento. Intentá de nuevo en unos segundos.',
+  error: 'Algo falló de nuestro lado. Intentá de nuevo en un rato o escribinos por WhatsApp.',
 }
 
 /** Orden en que se busca el primer campo con error para llevarle el foco. */
-const ORDEN_CAMPOS = ['nombre', 'telefono', 'email', 'empresa', 'password', 'rubro']
+const ORDEN_CAMPOS = ['nombre', 'telefono', 'email', 'empresa', 'password', 'password_repetida', 'rubro', 'configuracion']
 
 export default {
   name: 'Prueba',
@@ -535,18 +560,30 @@ export default {
       rubros: RUBROS_PRUEBA,
       modulos: MODULOS_ESCENA,
       guion: GUION_BIENVENIDA,
+      preguntas: PREGUNTAS_CONFIGURACION,
+      titulo_anterior: '',
       anio: new Date().getFullYear(),
-      cta_url: armar_url_whatsapp(),
+      cta_url: armar_url_whatsapp('', TEXTO_CTA_ALTA),
       montado: false,
       /** 'formulario' | 'armando' */
       fase: 'formulario',
-      datos: { nombre: '', telefono: '', email: '', empresa: '', password: '', rubro: '' },
+      /* `password_repetida` sólo se valida acá; `configuracion` arranca con los valores por defecto. */
+      datos: {
+        nombre: '',
+        telefono: '',
+        email: '',
+        empresa: '',
+        password: '',
+        password_repetida: '',
+        rubro: '',
+        configuracion: Object.assign({}, CONFIGURACION_POR_DEFECTO),
+      },
       ver_password: false,
       sitio_web: '',
       errores: {},
       aviso: '',
       enviando: false,
-      /** 409: {codigo, mensaje}. Reemplaza al formulario. */
+      /** 409: {codigo, mensaje} (el mensaje es el propio de MENSAJES_409). Reemplaza al formulario. */
       bloqueo: null,
       /** Date.now() del momento en que se abrió la página: de acá sale `abierto_hace_ms`. */
       abierto_en: Date.now(),
@@ -576,11 +613,6 @@ export default {
     /** @returns {string|null} */
     url_ingreso() {
       return this.estado ? this.estado.url_ingreso : null
-    },
-
-    /** @returns {object|null} */
-    reproductor() {
-      return reproductor_de_video(this.estado ? this.estado.video_url : null)
     },
 
     /** Las etapas pintadas con su estado (hecha / actual) para este progreso. */
@@ -628,7 +660,7 @@ export default {
     /** @returns {string} */
     bajada_armado() {
       if (this.estado_actual === 'lista') {
-        return 'Entrá y recorrelo con calma: lo que ves es el sistema completo, con productos de ejemplo de tu rubro.'
+        return 'Entrá y empezá a trabajar: ya tiene la tienda online y los agentes de IA andando.'
       }
       if (this.estado_actual === 'fallida') {
         return 'Ya nos avisó solo. Escribinos y lo resolvemos ahora.'
@@ -636,18 +668,16 @@ export default {
       return 'Tu propio sistema, con tu dirección, tu tienda online y tus agentes. Tarda unos minutos; podés quedarte acá o volver por el link que te mandamos al correo.'
     },
 
-    /** El texto de la etapa: el del admin si manda uno, si no el de la etapa pintada actual. */
+    /** El texto de la etapa: siempre el de la etapa pintada actual (propio, no el del admin). */
     etapa_texto() {
       if (this.estado_actual === 'lista') return 'Tu sistema está listo'
-      if (this.estado && this.estado.etapa) return this.estado.etapa
       const actual = this.etapas.find(function (e) { return e.actual })
       return actual ? actual.texto : 'Preparando todo'
     },
 
     /** @returns {string} */
     mensaje_fallida() {
-      return (this.estado && this.estado.mensaje) ||
-        'Lo que cargaste quedó guardado: escribinos por WhatsApp y te dejamos el sistema andando enseguida.'
+      return 'No pudimos terminar de armar tu sistema. Lo que cargaste quedó guardado: escribinos por WhatsApp y te lo dejamos andando enseguida.'
     },
 
     /** @returns {string} */
@@ -686,15 +716,19 @@ export default {
 
   mounted() {
     this.montado = true
+    /* El título de la pestaña, restaurado al salir (mismo patrón que Diagnostico.vue). */
+    this.titulo_anterior = document.title
+    document.title = 'Creá tu sistema · ComercioCity'
     this.emitir_evento(this.fase === 'armando' ? 'prueba_seguimiento_retomado' : 'prueba_formulario_visto', {})
     solicitar_referencia({ endpoint: WHATSAPP_REFERENCIAS_URL, datos: obtener_atribucion() })
       .then((reference) => {
-        if (reference && this.montado) this.cta_url = armar_url_whatsapp(reference)
+        if (reference && this.montado) this.cta_url = armar_url_whatsapp(reference, TEXTO_CTA_ALTA)
       })
   },
 
   beforeUnmount() {
     this.montado = false
+    if (this.titulo_anterior) document.title = this.titulo_anterior
     this.detener()
   },
 
@@ -725,7 +759,7 @@ export default {
      * @returns {void}
      */
     revisar(campo) {
-      const errores = validar_alta(this.datos)
+      const errores = validar_formulario(this.datos)
       const nuevos = Object.assign({}, this.errores)
       if (errores[campo] && String(this.datos[campo] || '').trim() !== '') {
         nuevos[campo] = errores[campo]
@@ -745,7 +779,7 @@ export default {
       if (!this.errores[campo]) {
         return
       }
-      const errores = validar_alta(this.datos)
+      const errores = validar_formulario(this.datos)
       if (!errores[campo]) {
         const nuevos = Object.assign({}, this.errores)
         delete nuevos[campo]
@@ -786,7 +820,7 @@ export default {
     },
 
     /**
-     * «Crear mi sistema»: valida, espera el piso anti-robot si hiciera falta, manda y resuelve
+     * «Crear mi sistema»: valida (con la contraseña repetida), espera el piso anti-robot si hiciera falta, manda y resuelve
      * cada respuesta del contrato.
      *
      * @returns {Promise<void>}
@@ -796,7 +830,7 @@ export default {
         return
       }
       this.aviso = ''
-      this.errores = validar_alta(this.datos)
+      this.errores = validar_formulario(this.datos)
       if (Object.keys(this.errores).length) {
         this.enfocar_primer_error()
         return
@@ -846,8 +880,9 @@ export default {
         }
         /* Solo Lead con el ID de la CAPI. StartTrial espera el primer ingreso real al sistema. */
         this.emitir_evento('prueba_alta', { meta_eventos: r.meta_eventos, rubro: this.datos.rubro || '' })
-        /* La contraseña no se guarda en ningún lado de esta página. */
+        /* La contraseña (ni su repetición) se guarda en ningún lado de esta página. */
         this.datos.password = ''
+        this.datos.password_repetida = ''
         this.seguir(r.uuid)
         /* La uuid a la URL: recargar o volver retoma el seguimiento. */
         if (this.$route && this.$route.params.uuid !== r.uuid) {
@@ -863,20 +898,20 @@ export default {
       }
 
       if (r.tipo === 'telefono_invalido') {
-        this.errores = Object.assign({}, this.errores, { telefono: r.mensaje })
+        this.errores = Object.assign({}, this.errores, { telefono: MENSAJES_409.telefono_invalido })
         this.enfocar_primer_error()
         return
       }
 
       if (r.tipo === 'ya_es_cliente' || r.tipo === 'ya_tiene_prueba') {
-        this.bloqueo = { codigo: r.tipo, mensaje: r.mensaje }
+        this.bloqueo = { codigo: r.tipo, mensaje: MENSAJES_409[r.tipo] }
         this.emitir_evento('prueba_bloqueada', { codigo: r.tipo })
         this.enfocar_estado()
         return
       }
 
       if (r.tipo === 'reintentar' || r.tipo === 'limite') {
-        this.aviso = r.mensaje || AVISOS[r.tipo]
+        this.aviso = AVISOS[r.tipo]
         return
       }
 
@@ -1250,6 +1285,112 @@ export default {
   font-weight: 500;
   line-height: 1.35;
   color: var(--prueba-error);
+}
+
+/* Las preguntas de configuración: una fila por pregunta con un control Sí / No de al menos 44 px. */
+.prueba__config {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.prueba__config legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.prueba__pregunta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--prueba-borde);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.prueba__pregunta-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prueba__pregunta-titulo {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--demo-color-texto);
+}
+
+.prueba__segmentos {
+  display: inline-flex;
+  flex: none;
+  border: 1.5px solid var(--prueba-borde);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.prueba__segmento {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--demo-color-texto-suave);
+  background: #fff;
+  cursor: pointer;
+}
+
+.prueba__segmento + .prueba__segmento {
+  border-left: 1.5px solid var(--prueba-borde);
+}
+
+/* El radio real queda debajo, invisible pero enfocable con el teclado. */
+.prueba__segmento input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.prueba__segmento:has(input:checked) {
+  background: var(--demo-color-azul);
+  color: #fff;
+}
+
+.prueba__segmento:has(input:focus-visible) {
+  outline: 2px solid var(--demo-color-azul);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+@media (max-width: 480px) {
+  .prueba__pregunta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .prueba__segmentos {
+    align-self: stretch;
+  }
+
+  .prueba__segmento {
+    flex: 1;
+  }
 }
 
 /* El honeypot: fuera de la vista y del árbol de accesibilidad, sin display:none (algunos

@@ -5,6 +5,8 @@ export const TEXTO_CTA = 'Hola, quiero probar ComercioCity'
 /* El de /diagnostico: ahí no se ofrece la prueba (Lucas, 11/12/2026). El admin une la visita por la
    referencia `[CC:…]`, no por la frase. */
 export const TEXTO_CTA_DIAGNOSTICO = 'Hola, completé el diagnóstico de ComercioCity'
+/* El de /prueba, que ahora es el alta de un cliente nuevo: no ofrece probar nada (14/12/2026). */
+export const TEXTO_CTA_ALTA = 'Hola, estoy creando mi sistema ComercioCity'
 const IDS = ['campaign_id', 'adset_id', 'ad_id']
 const TEXTOS = ['campaign_name', 'adset_name', 'ad_name', 'utm_source', 'utm_medium',
   'utm_campaign', 'utm_content', 'utm_term', 'fbclid']
