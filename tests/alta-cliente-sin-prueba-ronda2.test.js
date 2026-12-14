@@ -29,7 +29,8 @@ test('RONDA2-2: alta.html se genera del index.html real con meta neutros y og:ur
   const { generar_alta_html } = await import('../scripts/generar-alta-html.js')
   const index = await leer('index.html')
   const alta = generar_alta_html(index)
-  const metas = metas_de(alta)
+  /* La URL /prueba es la ruta real (og:url y canonical) y por eso lleva la palabra: se chequea aparte. */
+  const metas = metas_de(alta).split('\n').filter((linea) => !/og:url|rel="canonical"/.test(linea)).join('\n')
   assert.doesNotMatch(metas, /gratis|7 días|prueba|prob[aá]/i, 'los meta de alta.html todavía hablan de prueba')
   assert.match(alta, /<title>Creá tu sistema ComercioCity<\/title>/)
   assert.match(alta, /<meta property="og:url" content="https:\/\/comerciocity\.com\/prueba" \/>/)
