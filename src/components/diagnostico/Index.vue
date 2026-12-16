@@ -100,7 +100,9 @@ import Contacto from './Contacto.vue'
 import Resultado from './Resultado.vue'
 import { PARA_ARRANCAR_USD_RESPALDO, PREGUNTAS, texto_de_pregunta } from './datos'
 import { TIEMPO_RESERVA_MS, pedir_json } from '@/analitica/agenda-demo'
-import { TEXTO_CTA_DIAGNOSTICO, armar_url_whatsapp, obtener_atribucion, solicitar_referencia } from '@/analitica/atribucion-whatsapp'
+import {
+	TEXTO_CTA_DIAGNOSTICO, WHATSAPP_DIAGNOSTICO, armar_url_whatsapp, obtener_atribucion, solicitar_referencia,
+} from '@/analitica/atribucion-whatsapp'
 import {
 	aplicar_eleccion,
 	armar_body_diagnostico,
@@ -155,7 +157,7 @@ export default {
 			/** Lo que devolvió el admin. */
 			resultado: '',
 			uuid: '',
-			cta_url: armar_url_whatsapp('', TEXTO_CTA_DIAGNOSTICO),
+			cta_url: armar_url_whatsapp('', TEXTO_CTA_DIAGNOSTICO, WHATSAPP_DIAGNOSTICO),
 			/** Cuándo se abrió la página: de acá sale `abierto_hace_ms` (el antibot del admin). */
 			abierto_en: Date.now(),
 			/** El temporizador del avance automático. */
@@ -191,7 +193,7 @@ export default {
 		solicitar_referencia({ endpoint: WHATSAPP_REFERENCIAS_URL, datos: obtener_atribucion() })
 			.then((referencia) => {
 				if (referencia && this.montado) {
-					this.cta_url = armar_url_whatsapp(referencia, TEXTO_CTA_DIAGNOSTICO)
+					this.cta_url = armar_url_whatsapp(referencia, TEXTO_CTA_DIAGNOSTICO, WHATSAPP_DIAGNOSTICO)
 				}
 			})
 	},

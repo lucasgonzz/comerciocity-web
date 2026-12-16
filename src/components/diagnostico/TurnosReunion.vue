@@ -3,8 +3,7 @@
 	     Dos modos, según lo que informe el admin:
 	       · calendario: días y horarios libres reales (chips de día + chips de horario por franja).
 	       · franjas: sin calendario conectado, se elige el día y «mañana» o «tarde» y Lucas confirma la hora.
-	     Y tres salidas: confirmación (reservó ahora o ya tenía reunión), «sin horarios» y error: las dos
-	     últimas ofrecen WhatsApp para coordinar a mano. -->
+	     El WhatsApp personal está disponible en todo momento, incluso después de reservar. -->
 	<section class="dg-turnos" aria-labelledby="dg-turnos-titulo">
 		<h3 id="dg-turnos-titulo" class="dg-turnos__titulo">Videollamada con Lucas</h3>
 
@@ -33,14 +32,13 @@
 			</a>
 		</div>
 
-		<!-- Sin horarios, o un error: se sigue por WhatsApp. -->
-		<div v-else-if="sin_turnos || mensaje_final" class="dg-turnos__salida">
-			<p ref="foco_salida" class="dg-turnos__estado" role="alert" tabindex="-1">{{ mensaje_final || 'Por ahora no tenemos horarios libres para mostrar.' }}</p>
-			<a class="demo-boton-marca dg-boton" :href="cta_url" target="_blank" rel="noopener noreferrer" @click="$emit('whatsapp')">
-				<i class="bi bi-whatsapp" aria-hidden="true"></i>
-				<span>Coordinar por WhatsApp</span>
-			</a>
-		</div>
+		<p
+			v-else-if="sin_turnos || mensaje_final"
+			ref="foco_salida"
+			class="dg-turnos__estado"
+			role="alert"
+			tabindex="-1"
+		>{{ mensaje_final || 'Por ahora no tenemos horarios libres para mostrar.' }}</p>
 
 		<!-- El selector. -->
 		<div v-else class="dg-turnos__selector">
@@ -110,6 +108,20 @@
 				<span v-if="!reservando">Confirmar videollamada</span>
 				<span v-else>Reservando…</span>
 			</button>
+		</div>
+
+		<div class="dg-acciones">
+			<a
+				:class="!cargando && !confirmada && (sin_turnos || mensaje_final) ? 'demo-boton-marca dg-boton' : 'dg-boton-secundario'"
+				:href="cta_url"
+				target="_blank"
+				rel="noopener noreferrer"
+				@click="$emit('whatsapp')"
+			>
+				<i class="bi bi-whatsapp" aria-hidden="true"></i>
+				<span v-if="!cargando && !confirmada && (sin_turnos || mensaje_final)">Coordinar por WhatsApp</span>
+				<span v-else>Hablar por WhatsApp</span>
+			</a>
 		</div>
 	</section>
 </template>
