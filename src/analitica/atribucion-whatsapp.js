@@ -5,6 +5,7 @@ export const TEXTO_CTA = 'Hola, quiero probar ComercioCity'
 /* El de /diagnostico: ahí no se ofrece la prueba (Lucas, 11/12/2026). El admin une la visita por la
    referencia `[CC:…]`, no por la frase. */
 export const TEXTO_CTA_DIAGNOSTICO = 'Hola, completé el diagnóstico de ComercioCity'
+export const WHATSAPP_DIAGNOSTICO = '5493444622139'
 /* El de /prueba, que ahora es el alta de un cliente nuevo: no ofrece probar nada (14/12/2026). */
 export const TEXTO_CTA_ALTA = 'Hola, estoy creando mi sistema ComercioCity'
 const IDS = ['campaign_id', 'adset_id', 'ad_id']
@@ -54,9 +55,9 @@ export function obtener_atribucion() {
   return Object.assign({}, atribucion_visita)
 }
 
-export function armar_url_whatsapp(reference, texto = TEXTO_CTA) {
+export function armar_url_whatsapp(reference, texto = TEXTO_CTA, numero = '543444544199') {
   const marcador = /^[a-f0-9]{32}$/.test(reference || '') ? ' [CC:' + reference + ']' : ''
-  return 'https://wa.me/543444544199?text=' + encodeURIComponent(texto + marcador)
+  return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(texto + marcador)
 }
 
 /** Sólo devuelve referencias persistidas y vigentes. Nunca espera en el gesto del visitante. */
